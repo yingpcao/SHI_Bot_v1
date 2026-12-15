@@ -1,0 +1,9 @@
+node_modules/
+.pi-agent/
+config.json
+state/
+logs/
+/_workspace/
+.env*
+stocks/
+evaluation/

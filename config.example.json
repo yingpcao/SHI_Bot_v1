@@ -1,0 +1,21 @@
+{
+  "pi": {
+    "thinking": "low"
+  },
+  "feishu": {
+    "enabled": false,
+    "domain": "feishu",
+    "allowed_chats": [],
+    "allowed_users": []
+  },
+  "dingtalk": {
+    "enabled": false,
+    "client_id": "",
+    "card_template_id": "",
+    "allowed_chats": [],
+    "allowed_users": []
+  },
+  "westock": {
+    "executable": "westock"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "shi-v1",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Shi · 基于 Pi Harness 与 WeStock 的股票咨询机器人",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "shi": "node --import ./src/boot.mjs ./node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js --session-dir ./state/sessions/terminal --model shi/consultation --models shi/consultation --no-approve --no-tools --no-extensions --no-mcp --no-skills --no-prompt-templates --no-context-files -e ./.pi/extensions/shi-cli.ts",
+    "bot": "node --import ./src/boot.mjs ./src/main.ts bot",
+    "consult": "node --import ./src/boot.mjs ./src/main.ts consult",
+    "doctor": "node --import ./src/boot.mjs ./src/main.ts doctor",
+    "logs:gc": "node --import ./src/boot.mjs ./src/main.ts logs:gc",
+    "typecheck": "tsc -p tsconfig.json",
+    "check": "npm run typecheck && node --import ./src/boot.mjs --test ./test/*.test.ts"
+  },
+  "dependencies": {
+    "@earendil-works/pi-ai": "1.10.0",
+    "@earendil-works/pi-coding-agent": "1.10.0",
+    "@larksuiteoapi/node-sdk": "1.75.0",
+    "dingtalk-stream": "2.1.5",
+    "typebox": "1.3.27"
+  },
+  "devDependencies": {
+    "@types/node": "24.0.0",
+    "typescript": "5.9.3"
+  }
+}

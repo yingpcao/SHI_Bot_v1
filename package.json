@@ -1,7 +1,7 @@
 {
   "name": "shi-v1",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.6.2",
   "description": "Shi · 基于 Pi Harness 与 WeStock 的股票咨询机器人",
   "type": "module",
   "engines": {

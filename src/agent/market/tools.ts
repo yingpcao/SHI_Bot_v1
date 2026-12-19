@@ -38,7 +38,7 @@ const marketCodeRegex = new RegExp(
 	"i",
 );
 
-const isAShareStock = (code: string) => /^(?:sh(?:60|68)|sz(?:00|30)|bj\d{2})\d{4}$/i.test(code);
+export const isAShareStock = (code: string) => /^(?:sh(?:60|68)|sz(?:00|30)|bj\d{2})\d{4}$/i.test(code);
 const isAShareCode = (code: string) => /^(?:sh|sz|bj)\d{6}$/i.test(code);
 const isHuShenCode = (code: string) => /^(?:sh|sz)\d{6}$/i.test(code);
 const isConvertibleBond = (code: string) => /^(?:sh(?:11|13)|sz12)\d{4}$/i.test(code);
@@ -62,6 +62,8 @@ function checkedDay(day: string, allowFuture = false) {
 
 /** Preserve the explicitly supplied market. Bare six-digit identifiers are deliberately not guessed. */
 function marketSymbol(value: string): string {
+	const hongKong = /^(\d{5})\.HK$/i.exec(value.trim());
+	if (hongKong) return "hk" + hongKong[1];
 	const suffix = /^(\d{6})\.(SH|SZ|BJ)$/i.exec(value.trim());
 	if (suffix) return suffix[2].toLowerCase() + suffix[1];
 	const prefix = /^(sh|sz|bj)(\d{6})$/i.exec(value.trim());
@@ -284,6 +286,20 @@ function defineWestockTool<Name extends string, Schema extends TObject>(definiti
 		},
 	};
 }
+
+// Private input for the comparison tool. Never excerpt a minute series before aligning it.
+// The SDK registration has no price, date or symbol arguments, those come from the authorized plan.
+export const minuteInput = defineWestockTool({
+	name: "tunmeng_movement_compare",
+	label: "WeStock 当日分时对照", description: "按本轮计划读取同日不复权分钟线。",
+	parameters: Type.Object({ codes: codesParam(6), date: dayParam }, { additionalProperties: false }),
+	async query({ codes, date }) {
+		const list = checkedCodes(codes, 6);
+		const day = checkedDay(date);
+		const text = await westock(["kline", list.join(","), "--period", "m1", "--start", day, "--end", day], 30_000);
+		return { content: [{ type: "text", text }], details: { marketDate: day } };
+	},
+});
 
 export const WESTOCK_TOOLS = [
 	// 1. 大盘收盘、风格与涨跌分布

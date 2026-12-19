@@ -8,14 +8,15 @@ import { CFG, ROOT, log } from "../core/config.ts";
 import { startConsultRun, type ConsultRun } from "../core/consult-runs.ts";
 import { shiPiDir } from "../core/project.ts";
 import type { PublishedBaselineReader } from "./evidence.ts";
-import { INTAKE_TOPICS } from "./intake.ts";
-import { createShiExtension, SHI_TOOL_NAMES, type ConsultRequest } from "./extension.ts";
+import { createBaselineReader } from "./baseline-drive.ts";
+import { INTAKE_TOPICS, intakeFocus } from "./intake.ts";
+import { createShiExtension, SHI_TOOL_NAMES, unavailable, type ConsultRequest } from "./extension.ts";
 
 export type { ConsultRequest, PriorTurn } from "./extension.ts";
 const knownTools = new Set<string>(SHI_TOOL_NAMES);
 
 interface ConsultOptions {
-	baseline?: PublishedBaselineReader;
+	baseline?: PublishedBaselineReader | "auto";
 	timeoutMs?: number;
 	deadline?: number;
 	signal?: AbortSignal;
@@ -42,7 +43,7 @@ export async function configuredModel() {
 }
 
 async function openHost(turn: ReturnType<typeof createShiExtension>) {
-	const systemPrompt = readFileSync(new URL("../../.pi/SYSTEM.md", import.meta.url), "utf8");
+	const systemPrompt = readFileSync(new URL("../../.pi/SYSTEM.md", import.meta.url), "utf8").trimEnd() + "\n\n" + turn.replyStyle;
 	const { runtime, model, agentDir } = await configuredModel();
 	const host = await createAgentSessionRuntime(async ({ cwd, agentDir, sessionManager, sessionStartEvent }) => {
 		const services = await createAgentSessionServices({
@@ -101,10 +102,23 @@ async function runTurn(host: AgentSessionRuntime, text: string, options: PromptO
 	let timer: NodeJS.Timeout | undefined;
 	let cancel: (() => void) | undefined;
 	let providerError: string | undefined;
+	let modelStart = performance.now();
+	let firstDeltaMs: number | undefined;
 	const { session } = host;
 	const off = session.subscribe(event => {
 		if (audit) {
-			if (event.type === "turn_start") audit.record({ event: "model_turn" });
+			if (event.type === "turn_start") {
+				modelStart = performance.now();
+				firstDeltaMs = undefined;
+				audit.record({ event: "model_turn" });
+			} else if (event.type === "message_update" && event.message.role === "assistant" &&
+				event.assistantMessageEvent.type.endsWith("_delta") && firstDeltaMs === undefined) {
+				firstDeltaMs = Math.round(performance.now() - modelStart);
+			} else if (event.type === "message_end" && event.message.role === "assistant") {
+				const { input, output, cacheRead } = event.message.usage;
+				audit.record({ event: "model_timing", durationMs: Math.round(performance.now() - modelStart),
+					firstDeltaMs, inputTokens: input, outputTokens: output, cacheRead });
+			}
 			else if (event.type === "auto_retry_start") audit.record({ event: "model_retry", attempt: event.attempt, delayMs: event.delayMs });
 			else if (event.type === "tool_execution_start" || event.type === "tool_execution_end") {
 				const tool = knownTools.has(event.toolName) ? event.toolName : "unknown";
@@ -148,9 +162,21 @@ export async function consult(request: ConsultRequest, options: ConsultOptions =
 	const remaining = (max: number) => Math.min(max, deadline - Date.now());
 	let hostPhase: "host_setup" | "host_dispose" = "host_setup";
 	try {
-		const turn = createShiExtension(request, options.baseline, audit);
 		if (signal?.aborted || remaining(1) <= 0) {
 			audit?.setOutcome(signal?.aborted ? "cancelled" : "expired");
+			return { text: unavailable, codes: [], answered: false, commit() {} };
+		}
+		const baseline = options.baseline === "auto" ? createBaselineReader(audit) : options.baseline;
+		const turn = createShiExtension(request, baseline, audit);
+		const budget=AbortSignal.timeout(Math.max(1,Math.ceil(remaining(240_000))));
+		const followupSignal=signal ? AbortSignal.any([signal,budget]) : budget;
+		await turn.tryFollowup(followupSignal);
+		if(followupSignal.aborted) {
+			audit?.setOutcome(signal?.aborted?"cancelled":"expired");
+			return {text: unavailable,codes:[],answered:false,commit(){}};
+		}
+		if (turn.answered) {
+			audit?.setOutcome(turn.partial?"partial":"answered");
 			return turn.finish();
 		}
 		audit?.record({ event: "host_start" });
@@ -158,26 +184,31 @@ export async function consult(request: ConsultRequest, options: ConsultOptions =
 		let failure: "expired" | "timeout" | "failed" | undefined;
 		try {
 			const topic = request.intake && INTAKE_TOPICS[request.intake.topic];
+			const prior = turn.prior;
 			const payload = JSON.stringify({
 				北京时间自然日: turn.date,
 				模式: request.deep ? "/consult 深度拆解" : "按请求判断",
 				卡片选项: request.intake && topic && {
-					类型: topic.label, 场景: topic.scene, 关注点: topic.hint,
+					类型: topic.label, 场景: topic.scene, 关注点: intakeFocus(request.intake.topic),
 					标的: request.intake.subject, 补充问题: request.intake.question,
 				},
-				本轮用户请求: request.text,
+				本轮用户请求: turn.question,
 				本轮附件资料: request.attachments,
-				前一轮可引用的会话资料: request.prior,
+				本轮核定标的: turn.subject,
+				前一轮可引用的会话资料: prior && { user: prior.user, codes: prior.codes, answer: prior.answer },
 			});
 			const firstBudget = remaining(Infinity);
 			if (firstBudget <= 0) failure = "expired";
 			else {
 				await runTurn(host, payload, { images: request.images }, firstBudget, options, audit);
-				const retryBudget = remaining(35_000);
+				const retryBudget = remaining(turn.repairLimitMs);
 				if (!signal?.aborted && !turn.answered && retryBudget > 0) {
 					turn.beginRepair();
 					audit?.record({ event: "submit_retry" });
-					await runTurn(host, "这是唯一一次补修。只调用一次 tunmeng_submit，按上一条校验结果修正字段，保留已核实部分。无法核实的条目省略，并在 gaps 说明缺口。不要再查数据。", {}, retryBudget, options, audit);
+					const repair = turn.compactEntry ?
+						"已核实当日报价、估值和观察条件。只调用 tunmeng_submit，参数只填 structured.stance（偏谨慎、偏中性或偏积极）。程序负责证据引用，勿重写段落。" :
+						"只调用 tunmeng_submit 修正被退回的段落。已核实段落会保留。证据不够的段落省略，下一步缺失时由程序补齐。不要再查数据。";
+					await runTurn(host, repair, {}, retryBudget, options, audit);
 				}
 			}
 		} catch (error) {

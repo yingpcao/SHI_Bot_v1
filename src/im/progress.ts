@@ -8,6 +8,7 @@ export type ProgressWriter = (copy: ProgressCopy) => Promise<void>;
 export const leaveHint = "可以先忙，答复会发到这里";
 
 const categories = new Map([
+	["tunmeng_movement_compare", "分时对照"],
 	["tunmeng_market_quotes", "行情"], ["tunmeng_market_history", "走势"], ["tunmeng_market", "大盘"],
 	["tunmeng_fundamentals", "公司资料"], ["tunmeng_events_risk", "事件资料"],
 	["tunmeng_news", "资讯"], ["tunmeng_etf", "ETF 资料"], ["tunmeng_capital", "资金数据"],
@@ -104,7 +105,8 @@ export function trackProgress(platform: IMPlatform, write: ProgressWriter, queue
 				sources.add(category);
 				phase = "核对资料";
 			} else if (event.event === "tool_start") {
-				if (event.tool === "tunmeng_market_search") phase = "核对代码";
+				if (event.tool === "tunmeng_market_search" || event.tool === "tunmeng_resolve_subject") phase = "核对代码";
+				else if (event.tool === "tunmeng_sector_profile") phase = "核对行业与概念";
 				else if (event.tool === "tunmeng_market_quotes") phase = "获取报价";
 				else if (event.tool === "tunmeng_submit") phase = "核对答复";
 				else if (event.tool === "tunmeng_calculate") phase = "复算指标";

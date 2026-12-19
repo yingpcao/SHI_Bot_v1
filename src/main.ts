@@ -17,7 +17,7 @@ async function main([command, ...args]: string[]) {
 		const audit = startConsultRun("cli", deep);
 		let printed = false;
 		try {
-			const result = await consult({ scope: "cli", text, deep }, { run: audit });
+			const result = await consult({ scope: "cli", text, deep }, { run: audit, baseline: "auto" });
 			audit?.record({ event: "delivery_start" });
 			console.log(result.text);
 			printed = true;
@@ -35,6 +35,11 @@ async function main([command, ...args]: string[]) {
 		return;
 	}
 	if (command === "doctor") {
+		const { loadReplyTemplates } = await import("./agent/reply/templates.ts");
+		const { driveEnabled } = await import("./agent/baseline-drive.ts");
+		console.log("估值基线", driveEnabled() ? "本地 + Google Drive（检测到授权文件，未联网）" :
+			CFG.baseline?.drive === false ? "仅本地（云盘已关闭）" : "仅本地（未检测到 scripts/token.json）");
+		console.log("回复模板", Object.keys(loadReplyTemplates().profiles).join("、"));
 		const binary = CFG.westock?.executable || "westock";
 		const checks = await Promise.all([
 			run(binary, ["--version"], { timeoutMs: 6000 }),

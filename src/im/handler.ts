@@ -111,9 +111,10 @@ export function createIMHandler(options: HandlerOptions) {
 					message.chatType === "direct" ? turns.find(turn => Date.now() - turn.at < recent) : undefined;
 				const request: ConsultRequest = {
 					text: userText || "请根据本轮资料说明能核实的信息。", messageId: id, scope, time: message.time, deep,
-					intake, images, attachments, prior: prior && { codes: prior.codes, user: prior.user, answer: prior.answer },
+					intake, images, attachments, prior: prior && { codes: prior.codes, user: prior.user, answer: prior.answer,
+						subjectName: prior.subjectName, pendingSubject: prior.pendingSubject },
 				};
-				const response = await ask(request, { deadline: consultUntil, run: audit });
+				const response = await ask(request, { deadline: consultUntil, run: audit, baseline: "auto" });
 				answered = response.answered;
 				audit?.setOutcome(response.partial ? "partial" : response.answered ? "answered" : "unanswered");
 				const receipt = await send(response.text + (skipped ? "\n\n部分附件无法读取。" : ""));
@@ -121,7 +122,8 @@ export function createIMHandler(options: HandlerOptions) {
 				try {
 					response.commit();
 					saveJson(path, [{ ids: receipt.ids ?? [], at: Date.now(), codes: response.codes, user: userText.slice(0, 1800),
-						answer: response.text.slice(0, 5400) }, ...turns].slice(0, 35));
+						answer: response.text.slice(0, 5400), subjectName: response.subjectName,
+						pendingSubject: response.pendingSubject?.slice(0, 1800) }, ...turns].slice(0, 35));
 				} catch {
 					audit?.record({ event: "state_save_failed" });
 					log(platform, "已发送回复，保存会话引用失败");

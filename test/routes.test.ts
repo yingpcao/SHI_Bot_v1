@@ -11,6 +11,28 @@ import { createMarketReader } from "../src/agent/market/reader.ts";
 import { deliver } from "../src/agent/delivery.ts";
 import { CFG } from "../src/core/config.ts";
 
+test("走势对照分开查询个股与指数，指定区间同时约束日线和交易日历", () => {
+	const today = "2026-12-15";
+	const calls = planCalls({
+		kind: "direct", codes: ["sh600301"], benchmarks: ["sh000300", "sw1_pt01801080"], time: "current",
+		scenes: ["drawdown"], movement: "recent", window: { start: "2026-11-15" },
+	}, today);
+	for (const { tool, params } of calls) {
+		const schema = WESTOCK_TOOLS.find(item => item.name === tool)!.parameters;
+		assert.ok(Value.Check(schema, params), JSON.stringify(params));
+		if (tool === "tunmeng_market_history" || params.view === "trade_calendar") {
+			assert.equal(params.start, "2026-11-15");
+			assert.equal(params.end, today);
+		}
+	}
+	const history = calls.filter(call => call.tool === "tunmeng_market_history");
+	assert.deepEqual(history.map(call => call.params.codes), [["sh600301"], ["sh000300"], ["sw1_pt01801080"]]);
+	const recent = planCalls({ kind: "direct", codes: ["sh600301"], time: "current", movement: "recent",
+		scenes: ["drawdown"], benchmarks: ["sh000300"] }, today);
+	assert.deepEqual(recent.filter(call => call.tool === "tunmeng_market_history").map(call => call.params.codes),
+		[["sh600301"], ["sh000300"]]);
+});
+
 test("all six investment routes use registered schemas, batch peers, and respect market limits", () => {
 	const schemas = new Map(WESTOCK_TOOLS.map(tool => [tool.name, tool.parameters] as const));
 	assert.deepEqual([...schemas.keys()], [

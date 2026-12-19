@@ -15,6 +15,7 @@ export interface FeishuSettings extends IMAccessSettings {
 }
 interface DingTalkSettings extends IMAccessSettings {
 	client_id?: string;
+	client_secret?: string;
 	card_template_id?: string;
 }
 interface Settings {
@@ -22,6 +23,7 @@ interface Settings {
 	feishu?: FeishuSettings;
 	dingtalk?: DingTalkSettings;
 	westock?: { executable?: string };
+	baseline?: { drive?: boolean; python?: string; folder_id?: string; refresh_minutes?: number };
 }
 
 function readSettings(): Settings {

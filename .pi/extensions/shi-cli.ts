@@ -15,6 +15,8 @@ const unavailable = "本次咨询无法完成。可用 npm run doctor 检查模�
 const entryHint = "输入 /consult <问题> 进入 Shi 深度分析，或用 npm run shi 直接启动顾问终端。";
 const deepPrefix = /^\/consult(?:\s+|$)/i;
 const toolStatus: Record<string, string> = {
+	tunmeng_resolve_subject: "核对标的",
+	tunmeng_sector_profile: "核对行业与概念",
 	tunmeng_market_search: "核对标的",
 	tunmeng_submit: "校验答复",
 	tunmeng_calculate: "复算指标",
@@ -94,7 +96,7 @@ export default function shiCli(pi: ExtensionAPI) {
 						const result = await consult({
 							text: question, scope, prior: previousAnswer(ctx), deep, images: images.length ? images : undefined,
 							time: inputs.at(-1)?.timestamp,
-						}, { signal, run: audit, onEvent(event) {
+						}, { signal, run: audit, baseline: "auto", onEvent(event) {
 							if (event.type === "turn_start") phase = "模型分析";
 							else if (event.type === "tool_execution_start") phase = toolStatus[event.toolName] ?? "查询 WeStock";
 							else if (event.type === "auto_retry_start") phase = "重试模型连接";
@@ -103,7 +105,8 @@ export default function shiCli(pi: ExtensionAPI) {
 						} });
 						answer = result.text;
 						if (result.answered && !signal?.aborted && ctx === session) {
-							verified = { prior: { user: question, codes: result.codes, answer }, commit: result.commit };
+							verified = { prior: { user: question, codes: result.codes, answer, subjectName: result.subjectName,
+								pendingSubject: result.pendingSubject }, commit: result.commit };
 						}
 					} else if (!question) answer = usage;
 				} catch {

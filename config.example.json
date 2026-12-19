@@ -11,11 +11,17 @@
   "dingtalk": {
     "enabled": false,
     "client_id": "",
+    "client_secret": "",
     "card_template_id": "",
     "allowed_chats": [],
     "allowed_users": []
   },
   "westock": {
     "executable": "westock"
+  },
+  "baseline": {
+    "drive": true,
+    "python": "python",
+    "refresh_minutes": 10
   }
 }

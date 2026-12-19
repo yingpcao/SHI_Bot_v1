@@ -21,7 +21,8 @@ function reply(res: ServerResponse, delta: object) {
 }
 
 test("Pi shares data reads and delivers verified facts after one unsuccessful repair", { timeout: 30_000 }, async () => {
-	const systemPrompt = (await readFile(new URL("../.pi/SYSTEM.md", import.meta.url), "utf8")).trim();
+	const systemPrompt = (await readFile(new URL("../.pi/SYSTEM.md", import.meta.url), "utf8")).trim() + "\n\n" +
+		(await readFile(new URL("../prompts/reply/style.md", import.meta.url), "utf8")).trim();
 	const mockDir = await mkdtemp(join(tmpdir(), "shi-pi-"));
 	const logPath = join(mockDir, "westock.jsonl");
 	const fixturePath = join(mockDir, "westock-preload.mjs");
@@ -33,7 +34,10 @@ test("Pi shares data reads and delivers verified facts after one unsuccessful re
 			for await (const buffer of req) data.push(buffer);
 			const body = JSON.parse(Buffer.concat(data).toString("utf8"));
 			const toolNames: string[] = body.tools.map((tool: { function: { name: string } }) => tool.function.name);
-			assert.equal(toolNames.length, 16);
+			assert.equal(toolNames.length, 22);
+			for (const name of ["tunmeng_resolve_subject", "tunmeng_sector_profile"]) assert.ok(toolNames.includes(name));
+			for (const name of ["tunmeng_thesis_review", "tunmeng_scenario_return", "tunmeng_decision_diff"]) assert.ok(toolNames.includes(name));
+			assert.ok(toolNames.includes("tunmeng_movement_compare"));
 			assert.ok(toolNames.includes("tunmeng_market_search"));
 			assert.ok(toolNames.includes("tunmeng_submit"));
 			assert.ok(!toolNames.some(name => ["read", "write", "bash", "tunmeng_research_read", "tunmeng_tracking"].includes(name)));
@@ -62,6 +66,7 @@ test("Pi shares data reads and delivers verified facts after one unsuccessful re
 					});
 					return;
 				case 2:
+					assert.match(JSON.stringify(tool), /A · 操盘速览/);
 					assert.match(JSON.stringify(tool), /独立模式/);
 					assert.match(JSON.stringify(tool), /休市/);
 					assert.match(JSON.stringify(tool), /披露日/);
@@ -139,6 +144,8 @@ test("Pi shares data reads and delivers verified facts after one unsuccessful re
 		const journal = await readFile(join(archive, "audit.jsonl"), "utf8");
 		assert.doesNotMatch(journal, /测试公司|报价快照|usAAPL/);
 		const events = journal.trim().split("\n").map(line => JSON.parse(line));
+		assert.ok(events.some(event => event.event === "model_timing" && event.durationMs >= 0 &&
+			event.firstDeltaMs >= 0 && event.inputTokens >= 0 && event.outputTokens >= 0));
 		assert.ok(events.some(event => event.event === "market_read" && event.tool === "tunmeng_fundamentals"));
 		assert.deepEqual(events.filter(event => event.event === "reply_check").map(event => event.codes), [["scope_mismatch"], ["row_unknown"]]);
 		assert.equal(events.filter(event => event.event === "submit_retry").length, 1);
@@ -174,7 +181,7 @@ async function checkTerminal(directPi: boolean) {
 			const chunks: Buffer[] = [];
 			for await (const chunk of req) chunks.push(chunk);
 			const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-			assert.equal(body.tools.length, 16);
+			assert.equal(body.tools.length, 22);
 			const user = body.messages.find((message: { role: string }) => message.role === "user");
 			const submitted = typeof user.content === "string" ? user.content :
 				user.content.find((part: { type: string }) => part.type === "text").text;
@@ -191,7 +198,8 @@ async function checkTerminal(directPi: boolean) {
 				tool_calls: [{ index: 0, id: "terminal_" + calls++, type: "function", function: { name, arguments: JSON.stringify(args) } }],
 			});
 			if (!tools.length) {
-				const codes = text.includes("hk00700") ? ["hk00700"] : request.前一轮可引用的会话资料?.codes ?? [];
+				const codes = request.本轮核定标的?.codes ?? request.前一轮可引用的会话资料?.codes ?? [];
+				if (text === firstQuestion) assert.deepEqual(codes, [directPi ? "sh601398" : "hk00700"]);
 				call("tunmeng_plan", { kind: "direct", time: "current", scenes: [], codes });
 			} else if (tools.length === 1 && text === "补充条件") {
 				call("tunmeng_submit", { answer: " " });
@@ -220,10 +228,12 @@ async function checkTerminal(directPi: boolean) {
 		await Promise.all([
 			cp(new URL("../src/", import.meta.url), join(project, "src"), { recursive: true }),
 			cp(new URL("../.pi/", import.meta.url), join(project, ".pi"), { recursive: true }),
+			cp(new URL("../prompts/", import.meta.url), join(project, "prompts"), { recursive: true }),
 			cp(new URL("../package.json", import.meta.url), join(project, "package.json")),
 			symlink(fileURLToPath(new URL("../node_modules/", import.meta.url)), join(project, "node_modules"),
 				process.platform === "win32" ? "junction" : "dir"),
-			writeFile(join(project, "config.json"), JSON.stringify({ pi: { model: "fixture/offline", thinking: "off" } })),
+			writeFile(join(project, "config.json"), JSON.stringify({ pi: { model: "fixture/offline", thinking: "off" },
+				westock: { executable: process.execPath } })),
 		]);
 		const manifest = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 		const shiArgs = (manifest.scripts.shi as string).split(" ").slice(1);
@@ -242,8 +252,14 @@ async function checkTerminal(directPi: boolean) {
 		assert.ok(sessionDirIndex >= 0);
 		args[sessionDirIndex + 1] = join(directory, "transcripts");
 		const workspace = join(directory, "workspace");
+		const preload = join(directory, "stock-search.mjs");
+		await writeFile(preload, [
+			"if (process.argv[1]?.split(/[\\\\/]/).at(-1) === 'search' && process.argv[2] === '工商银行') {",
+			"console.log('| code | name |\\n| --- | --- |\\n| sh601398 | 工商银行 |'); process.exit(0); }",
+		].join("\n"));
 		child = spawn(process.execPath, [...args, "--mode", "rpc"], { cwd: project, windowsHide: true,
-			env: { ...process.env, SHI_PI_DIR: directory, PI_CODING_AGENT_DIR: outerDir, SHI_WORKSPACE_DIR: workspace }, stdio: ["pipe", "pipe", "pipe"] });
+			env: { ...process.env, NODE_OPTIONS: "--import=" + pathToFileURL(preload).href,
+				SHI_PI_DIR: directory, PI_CODING_AGENT_DIR: outerDir, SHI_WORKSPACE_DIR: workspace }, stdio: ["pipe", "pipe", "pipe"] });
 		const rpc = child;
 		const output: { id?: string; type: string; success?: boolean; statusText?: string; data?: { sessionFile?: string; model?: { provider: string } }; error?: string }[] = [];
 		const lines = createInterface({ input: rpc.stdout! });
@@ -294,7 +310,7 @@ async function checkTerminal(directPi: boolean) {
 		assert.equal((await command("get_state"))?.model?.provider, "shi");
 		await command("prompt", { message: directPi ? "补充条件" : "/consult 补充条件" });
 		await waitFor(async () => (await transcript(firstFile)).includes('"user":"补充条件"') ? true : undefined);
-		assert.deepEqual(observed[1].prior, { user: firstQuestion, codes: directPi ? [] : ["hk00700"], answer: "正式答复｜" + firstQuestion });
+		assert.deepEqual(observed[1].prior, { user: firstQuestion, codes: [directPi ? "sh601398" : "hk00700"], answer: "正式答复｜" + firstQuestion });
 		assert.equal(observed[1].mode, directPi ? "按请求判断" : "/consult 深度拆解");
 		await command("new_session");
 		await command("prompt", { message: directPi ? "/consult 解释概念" : "解释概念" });

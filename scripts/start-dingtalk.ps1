@@ -14,7 +14,8 @@ try {
         Write-Host 'Shi DingTalk is already running.'
         return
     }
-    if (-not $env:SHI_DINGTALK_CLIENT_SECRET) {
+    # config.json (git-ignored) may carry dingtalk.client_secret; only prompt when neither it nor the environment has one.
+    if (-not $settings.client_secret -and -not $env:SHI_DINGTALK_CLIENT_SECRET) {
         $secret = Read-Host 'DingTalk Client Secret (hidden, Enter to cancel)' -AsSecureString
         if (-not $secret -or $secret.Length -eq 0) { return }
         $env:SHI_DINGTALK_CLIENT_SECRET = [System.Net.NetworkCredential]::new('', $secret).Password

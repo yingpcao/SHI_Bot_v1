@@ -17,10 +17,15 @@ export function dingtalkCredentials() {
 	const environmentId = process.env.SHI_DINGTALK_CLIENT_ID?.trim();
 	if (configuredId && environmentId && configuredId !== environmentId)
 		throw new Error("钉钉环境变量的 Client ID 与 config.json 的 dingtalk.client_id 不一致。");
+	const secretSetting = CFG.dingtalk?.client_secret;
+	const configuredSecret = typeof secretSetting === "string" ? secretSetting.trim() : "";
+	const environmentSecret = process.env.SHI_DINGTALK_CLIENT_SECRET?.trim();
+	if (configuredSecret && environmentSecret && configuredSecret !== environmentSecret)
+		throw new Error("钉钉环境变量的 Client Secret 与 config.json 的 dingtalk.client_secret 不一致。");
 	const clientId = configuredId || environmentId;
-	const clientSecret = process.env.SHI_DINGTALK_CLIENT_SECRET?.trim();
+	const clientSecret = configuredSecret || environmentSecret;
 	if (!hasAccessSettings(CFG.dingtalk) || !clientId || !clientSecret)
-		throw new Error("请启用钉钉，配置聊天和用户白名单，并设置 SHI_DINGTALK_CLIENT_ID、SHI_DINGTALK_CLIENT_SECRET。");
+		throw new Error("请启用钉钉，配置聊天和用户白名单，并填写 config.json 的 dingtalk.client_id 与 dingtalk.client_secret（或用 SHI_DINGTALK_CLIENT_ID、SHI_DINGTALK_CLIENT_SECRET 环境变量提供）。");
 	return { clientId, clientSecret };
 }
 

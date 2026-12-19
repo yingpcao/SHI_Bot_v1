@@ -8,16 +8,33 @@ export interface RunResult {
 	timedOut: boolean;
 }
 
+/** Each backend has its own queue so a slow remote cannot starve other sources. */
+export function createScheduler(limit: number) {
+	let active = 0;
+	const pending: (() => void)[] = [];
+	return async function scheduled<T>(run: () => Promise<T>): Promise<T> {
+		if (active >= limit) await new Promise<void>(resume => pending.push(resume));
+		else active++;
+		try { return await run(); }
+		finally {
+			const next = pending.shift();
+			if (next) next();
+			else active--;
+		}
+	};
+}
+
 export function run(
 	cmd: string,
 	args: string[],
-	opts: { input?: string; timeoutMs?: number; cwd?: string; shell?: boolean; env?: Record<string, string> } = {},
+	opts: { input?: string; timeoutMs?: number; cwd?: string; shell?: boolean; env?: Record<string, string>; signal?: AbortSignal } = {},
 ): Promise<RunResult> {
 	return new Promise((resolve) => {
 		const child = spawn(cmd, args, {
 			cwd: opts.cwd ?? ROOT,
 			shell: opts.shell ?? false,
 			windowsHide: true,
+			signal: opts.signal,
 			env: { ...process.env, PYTHONIOENCODING: "utf-8", PYTHONUTF8: "1", ...opts.env },
 		});
 		let out = "";

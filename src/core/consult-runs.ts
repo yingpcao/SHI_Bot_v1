@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { appendFileSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type { IntakeTopic } from "../agent/intake.ts";
+import type { ReplyMode } from "../agent/reply/templates.ts";
 import { ROOT, log } from "./config.ts";
 import { Lock, loadJson, pidAlive, saveJson } from "./storage.ts";
 
@@ -12,12 +13,20 @@ export type ConsultEvent =
 	| { event: "started" | "dequeued" | "host_start" | "model_turn" | "submit_retry" | "delivery_start" | "state_save_failed" }
 	| { event: "attachments_read"; images: number; documents: number; skipped: number }
 	| { event: "intake_submitted"; topic: IntakeTopic }
+	| { event: "reply_profile"; kind: "direct" | "decision"; mode: ReplyMode; horizon?: "today" | "recent" }
+	| { event: "subject_check"; source: string; stage: "resolve" | "plan" | "submit" | "finish"; count: number; accepted: boolean }
 	| { event: "model_retry"; attempt: number; delayMs: number }
+	| { event: "model_timing"; firstDeltaMs?: number; durationMs: number; inputTokens: number; outputTokens: number; cacheRead: number }
+	| { event: "brief_evidence"; originalChars: number; shownChars: number }
+	| { event: "brief_next_step"; supported: boolean }
+	| { event: "entry_recovered"; codes: string[] }
 	| { event: "tool_start"; tool: string }
 	| { event: "tool_end"; tool: string; failed: boolean; durationMs?: number }
 	| { event: "reply_check"; accepted: boolean; dropped: number; codes: string[] }
 	| { event: "reply_partial"; facts: number; retainedAnalysis: number }
-	| { event: "market_read"; tool: string; usable: boolean; durationMs: number; issue?: string }
+	| { event: "market_read"; tool: string; view?: string; usable: boolean; durationMs: number; issue?: string; cached?: boolean }
+	| { event: "baseline_read"; source: "manual" | "cache" | "drive" | "none"; durationMs: number;
+		status: "local_only" | "current" | "missing" | "updated" | "invalid" | "unavailable" | "timeout" | "cancelled" | "cache_error" }
 	| { event: "consultation_error"; reason: "host_setup" | "host_dispose" | "timeout" | "model_error" | "runtime" }
 	| { event: "consultation_end"; outcome: Outcome }
 	| { event: "finished"; delivery: Delivery };

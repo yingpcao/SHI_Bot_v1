@@ -28,10 +28,14 @@ function replaceJsonFile(tmp: string, target: string): void {
 }
 
 export function saveJson(p: string, obj: unknown): void {
+	saveText(p, JSON.stringify(obj, null, 1));
+}
+
+export function saveText(p: string, text: string): void {
 	fs.mkdirSync(path.dirname(p), { recursive: true });
 	const tmp = p + "." + randomUUID() + ".tmp";
 	try {
-		fs.writeFileSync(tmp, JSON.stringify(obj, null, 1), "utf8");
+		fs.writeFileSync(tmp, text, "utf8");
 		replaceJsonFile(tmp, p);
 	} catch (error) {
 		try { fs.rmSync(tmp, { force: true }); }

@@ -90,17 +90,20 @@ test("Feishu renders the selected intake form and returns a card callback before
 	});
 	await handlers.onMessage("chat", "menu", "咨询菜单", "group", [], "originator");
 	const serialized = JSON.stringify(menu);
-	const choose = JSON.parse(serialized.match(/\{"card":"[\w-]+","move":"choose","revision":0,"topic":"quote"\}/)![0]);
-	assert.equal((serialized.match(/"move":"choose"/g) ?? []).length, 8);
+	const more = JSON.parse(serialized.match(/\{"card":"[\w-]+","move":"more","revision":0\}/)![0]);
+	assert.equal((serialized.match(/"move":"choose"/g) ?? []).length, 7);
 	const click = (value: FeishuCardEvent["action"], sender = "originator", cardMessage = "menu-card") => handlers.onCard({
 		operator: { open_id: sender }, context: { open_chat_id: "chat", open_message_id: cardMessage }, action: value,
 	});
-	assert.equal(click({ value: choose }, "other")?.toast?.type, "warning");
-	assert.equal(click({ value: choose }, "originator", "some-other-card")?.toast?.type, "warning");
+	assert.equal(click({ value: more }, "other")?.toast?.type, "warning");
+	assert.equal(click({ value: more }, "originator", "some-other-card")?.toast?.type, "warning");
+	const lookups = JSON.stringify(click({ value: more })?.card?.data);
+	const choose = JSON.parse(lookups.match(/\{"card":"[\w-]+","move":"choose","revision":1,"topic":"quote"\}/)![0]);
+	assert.equal((lookups.match(/"move":"choose"/g) ?? []).length, 6);
 	const form = click({ value: choose })?.card?.data;
 	assert.equal(form?.header.title.content, "查最新行情");
 	assert.match(JSON.stringify(form), /"form_action_type":"submit"/);
-	const value = { card: choose.card, move: "submit", revision: 1 };
+	const value = { card: choose.card, move: "submit", revision: 2 };
 	assert.match(click({ value, form_value: { subject: "" } })!.toast!.content, /填写名称或代码/);
 	const submit = { value, form_value: { subject: "usAAPL" } };
 	assert.equal(click(submit)?.card?.data.header.template, "blue");

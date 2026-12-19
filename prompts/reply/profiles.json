@@ -1,0 +1,104 @@
+{
+  "default": "brief",
+  "profiles": {
+    "direct": {
+      "template": "direct.md",
+      "targetChars": 80,
+      "maxKeyReasons": 1,
+      "maxVisibleFacts": 10,
+      "maxVisibleGaps": 2,
+      "evidenceDisplay": "inline",
+      "showStance": false,
+      "headings": {}
+    },
+    "movement": {
+      "template": "movement.md",
+      "targetChars": 240,
+      "maxKeyReasons": 2,
+      "maxVisibleFacts": 2,
+      "maxVisibleGaps": 1,
+      "evidenceDisplay": "inline",
+      "showStance": false,
+      "headings": {
+        "关注条件": "可能的影响因素",
+        "风险": "消息能解释这次波动吗？",
+        "下一步": "接下来留意什么？"
+      }
+    },
+    "brief": {
+      "template": "brief.md",
+      "targetChars": 350,
+      "maxKeyReasons": 2,
+      "maxVisibleFacts": 5,
+      "maxVisibleGaps": 1,
+      "evidenceDisplay": "inline",
+      "showStance": true,
+      "headings": {
+        "盘面": "今天的走势",
+        "近期盘面": "近期走势",
+        "变化": "与上次相比",
+        "测算": "情景测算",
+        "假设": "持有逻辑经得起检验吗？",
+        "预案": "怎样验证？",
+        "概率": "兑现的可能性",
+        "理由": "为什么这样判断？",
+        "关注条件": "在等什么？",
+        "风险": "什么会推翻这个判断？",
+        "下一步": "接下来看什么？",
+        "代价": "选错的代价"
+      }
+    },
+    "deep": {
+      "template": "deep.md",
+      "targetChars": 1200,
+      "maxKeyReasons": 5,
+      "maxVisibleFacts": 8,
+      "maxVisibleGaps": 3,
+      "evidenceDisplay": "summary",
+      "showStance": true,
+      "headings": {
+        "盘面": "今天的走势",
+        "近期盘面": "近期走势",
+        "变化": "与上次相比",
+        "测算": "情景测算",
+        "假设": "假设与反证",
+        "预案": "验证窗口与应对",
+        "概率": "兑现的可能性",
+        "理由": "投资逻辑",
+        "估值": "现价贵不贵？",
+        "走势": "当前交易位置",
+        "情景": "不同情景下的结果",
+        "关注条件": "需要兑现的条件",
+        "风险": "什么会推翻这个判断？",
+        "下一步": "如何应对？",
+        "代价": "收益与代价"
+      }
+    },
+    "change": {
+      "template": "change.md", "targetChars": 150, "maxKeyReasons": 1,
+      "maxVisibleFacts": 1, "maxVisibleGaps": 1, "evidenceDisplay": "inline",
+      "showStance": false, "headings": {"变化": "与上次相比"}
+    },
+    "history": {
+      "template": "history.md", "targetChars": 350, "maxKeyReasons": 1,
+      "maxVisibleFacts": 20, "maxVisibleGaps": 1, "evidenceDisplay": "full",
+      "showStance": false, "headings": {"决策":"上次完整决策依据","概率":"上次概率判断依据"}
+    },
+    "followup": {
+      "template": "followup.md",
+      "targetChars": 200,
+      "maxKeyReasons": 2,
+      "maxVisibleFacts": 3,
+      "maxVisibleGaps": 1,
+      "evidenceDisplay": "inline",
+      "showStance": false,
+      "headings": {
+        "变化": "与上次相比",
+        "测算": "情景测算",
+        "假设": "假设与反证",
+        "预案": "验证窗口与应对",
+        "概率": "兑现的可能性"
+      }
+    }
+  }
+}

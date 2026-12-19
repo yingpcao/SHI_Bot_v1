@@ -18,7 +18,8 @@ export function dingCardData(view: CardView | ProgressCopy): CardData {
 	const { title, hint } = cardCopy(view);
 	return { cardParamMap: {
 		shi_step: view.step, shi_revision: String(view.revision), shi_title: title,
-		shi_hint: hint, shi_subject_example: topic?.example ?? "", shi_question_example: topic ? "选填 · " + topic.focus : "",
+		shi_hint: hint, shi_subject_example: (view.step === "form" && view.reuse) || topic?.example || "",
+		shi_question_example: topic ? "选填 · " + topic.focus : "",
 		shi_submit: topic?.submit ?? "提交", shi_again: view.step === "submitted" && view.reuse ? "1" : "0",
 		shi_error: view.error ?? "",
 	} };

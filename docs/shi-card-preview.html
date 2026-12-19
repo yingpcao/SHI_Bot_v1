@@ -1,58 +1,308 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Shi · 股民咨询卡片体验</title>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Shi · 价值投顾</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f2f5f9;color:#162237;font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif}
-main{width:min(244px,calc(100% - 24px));margin:clamp(20px,7vh,80px) auto}
-nav,footer{display:flex;align-items:center;justify-content:space-between;margin:14px 2px;color:#52637b;font-size:12px}
-nav strong{display:flex;align-items:center;gap:10px;font-size:16px;color:#162237}svg{background:#175ccc;color:white;border-radius:10px;padding:7px}
-article{background:#fff;border-radius:16px;box-shadow:0 3px 15px #193a6410;overflow:hidden}
-header{font-weight:650;font-size:15px;padding:10px 12px;background:#e1edff;color:#124ea6;overflow-wrap:anywhere}
-section{padding:9px 12px 12px}p{white-space:pre-line;overflow-wrap:anywhere;margin:0;color:#57677c;line-height:1.5;font-size:15px}
-h3,label{display:block;font-size:15px;font-weight:600;margin:10px 0 6px}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-button,input{font:inherit;border:none;border-radius:22px;padding:7px 22px;min-height:36px;color:inherit;background:#f0f3f7;cursor:pointer}
-button{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:550;transition:background .15s,transform .15s}button:hover{filter:brightness(.96)}button:active{transform:scale(.97)}:focus-visible{outline:2px solid #236ddd}
-.top button,.again{background:#eaf2ff;color:#155bc3}.primary{background:#155fd8;color:white}
-input{border-radius:15px;display:block;padding:11px;width:100%;background:white;border:1px solid #ced7e4;margin:8px 0;cursor:text}input::placeholder{color:#718197;font-size:13px}
-.actions{display:grid;grid-template-columns:2fr 3fr;gap:8px;margin-top:16px}.again{margin-top:14px;width:100%}
-footer button{padding:0 3px;color:#165fc7;background:none;font-size:13px}#error{color:#b62c1b}
-aside{margin:16px 2px 0;font-size:12px;color:#51627b}
-aside label{font-size:13px;font-weight:400;display:flex;align-items:center;gap:6px;cursor:pointer}
-aside input{display:inline-block;width:15px;height:15px;margin:0;min-height:0;padding:0;accent-color:#175ccc}
-aside button{background:white;color:#175ccc;border:1px solid #d6e1f1;border-radius:12px;padding:5px 12px;min-height:32px}
-aside div{display:flex;align-items:center;justify-content:space-between;gap:8px}
-aside small{font-size:12px;display:block;margin:0 0 8px}
-footer{margin-top:8px}
+:root{color-scheme:light;--ink:#173735;--muted:#5d7471;--teal:#11665a;--edge:#dfe8e5;--pad:24px}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:radial-gradient(ellipse at 50% 20%,#fcfdf9 0,transparent 70%),#eaf1ef;min-height:100vh}
+main{width:min(472px,calc(100% - 32px));margin:auto;padding:clamp(20px,calc((100svh - 770px)/2),76px) 0 24px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:left;-webkit-tap-highlight-color:transparent;transition:background .16s,transform .16s,box-shadow .16s}
+button:active{transform:scale(.98)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #46a394;outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+svg{flex:none;display:block;width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3,p{margin:0}
+article{background:#fff;box-shadow:0 20px 55px -18px #18373129,0 3px 14px #26383309,0 0 0 1px #143b3410;border-radius:26px;overflow:hidden}
+header{position:relative;isolation:isolate;padding:23px var(--pad) 0;height:166px;background:#eff6f0}
+#landscape{width:100%;height:100%;object-fit:cover;object-position:81% 50%;position:absolute;inset:0;z-index:-1}
+.brand{display:flex;align-items:center;gap:9px;color:#155449;font-size:14px;font-weight:600;letter-spacing:.09em;line-height:1}
+.brand svg{width:30px;height:30px;stroke:none}
+.brand b{font:600 24px/1 Georgia,serif;letter-spacing:-.04em}
+.brand span{padding-left:10px;border-left:1px solid #7b9a9066}
+h1{margin:21px 0 6px;font-family:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif;font-weight:700;line-height:1.22;letter-spacing:.012em;font-size:29px;color:#102f2b;overflow-wrap:anywhere}
+header p{color:#45625d;font-size:14px;max-width:70%;letter-spacing:.02em}
+header.inner{height:auto;min-height:154px;padding-bottom:24px;background:#f1f6f3}
+header.inner::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#f1f6f3cc 10%,#f1f6f3cc 42%,transparent 96%);z-index:-1}
+header.inner h1{font-size:24px;max-width:86%}
+header.inner p{max-width:80%;white-space:pre-line}
+main[data-page=submitted] header.inner p{display:none}
+main[data-page=submitted] header.inner{min-height:125px}
+header.inner .brand{justify-content:flex-start}
+#content{padding:19px var(--pad) 0}
+#content:focus{outline:none}
+.group+.group{margin-top:19px}
+h2{display:flex;align-items:center;gap:9px;font-size:15px;line-height:22px;letter-spacing:.035em;font-weight:650;margin-bottom:9px}
+h2:after{content:"";flex:1;height:1px;background:linear-gradient(to right,#e8eeec,transparent)}
+.grid,.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.group{--accent:#117768;--pale:#edf7f3;--sub:#4e746c}
+.group:nth-child(2){--accent:#ad7124;--pale:#fcf6eb;--sub:#886a41}
+.group:nth-child(3){--accent:#406ba5;--pale:#f0f5fc;--sub:#58708e}
+.tile,.feature,.query,.row,.soft,.center,.brand,.inline,footer,footer button,.strip{display:flex;align-items:center}
+.tile{background:var(--pale);border-radius:14px;min-height:74px;gap:14px;padding:12px 15px;min-width:0}
+.tile>svg{width:32px;height:32px;color:var(--accent);stroke-width:1.65}
+.tile span,.feature span,.row span{display:grid;gap:3px;min-width:0}
+.tile strong,.feature strong{font-size:17px;letter-spacing:.025em;line-height:1.4}
+.tile small,.feature small,.row small{font-size:13px;line-height:1.45;color:var(--sub)}
+.tile .go{width:15px;height:15px;margin-left:auto;opacity:.64;stroke-width:2}
+.feature{position:relative;isolation:isolate;width:100%;margin-top:22px;color:#fff;gap:14px;border-radius:16px;overflow:hidden;padding:17px 18px;background:linear-gradient(110deg,#123f3c,#0b6458)}
+.feature .waves{position:absolute;right:0;top:0;width:auto;height:100%;z-index:-1;stroke-width:.7;color:#ecce90;mask-image:linear-gradient(90deg,transparent,#000)}
+.feature .scale{width:34px;height:34px;color:#f2d797;stroke-width:1.6}
+.feature small{color:#daede6}
+.feature .go{margin-left:auto;border-radius:50%;background:#ffffffe8;color:#205751;padding:6px;width:28px;height:28px;stroke-width:2.3}
+.query{width:100%;gap:8px;padding:19px 2px 20px;font-size:14px;color:#415d59}
+.query svg{width:17px;height:17px}
+.query span{margin-left:auto;color:#6a7c7a;font-size:13px}
+.query .go{width:15px;color:#6a7c7a}
+footer{justify-content:space-between;margin:12px 6px 0;color:var(--muted);gap:8px;font-size:12px}
+footer button,.inline{gap:5px;min-height:34px}
+footer .inline:before{content:"";width:6px;height:6px;border-radius:50%;background:#619d8b}
+footer button{padding:0 4px}
+footer button:first-of-type{margin-left:auto;color:var(--teal)}
+.panel{padding:0 0 var(--pad)}
+.row{width:100%;gap:15px;padding:14px 5px;border-bottom:1px solid #edf1ef}
+.row:first-child{padding-top:6px}
+.row svg{width:28px;height:28px;color:var(--teal)}
+.row .go{margin-left:auto;width:18px}
+.row small{color:var(--muted)}
+label{display:block;font-weight:600;font-size:15px;margin:4px 0 8px}
+label span{color:var(--muted);font-size:13px;font-weight:400;margin-left:6px}
+input:not([type=checkbox]),textarea{width:100%;display:block;margin:0;background:#fbfdfc;border-radius:12px;border:1px solid #d1deda;padding:11px 14px;font-size:16px}
+input::placeholder,textarea::placeholder{color:#7c8b88;font-size:14px}
+textarea{min-height:88px;resize:vertical}
+.formline{margin-top:20px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.chips button{background:#f1f6f4;color:#3a655e;border-radius:9px;padding:7px 11px;font-size:13px}
+.chips button[aria-pressed=true]{background:#d6eee5;color:#075e4c;box-shadow:inset 0 0 0 1px #91c9b6}
+#error{font-size:13px;margin-top:6px;color:#b44836}
+#error:empty{display:none}
+.native #error{font:inherit;color:inherit;margin-left:6px}
+.actions{margin-top:24px;grid-template-columns:1fr 2fr}
+.soft,.primary,.center{justify-content:center;text-align:center;min-height:46px;border-radius:12px;padding:10px;gap:6px;font-weight:600}
+.soft{background:#f2f6f5;color:#3c615b}
+.primary{color:white;background:#106859}
+.full{width:100%;margin-top:16px}
+.text{color:var(--teal);font-size:14px;font-weight:500}
+.note{margin-top:16px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.tip{padding:16px;border-radius:13px;color:#375c55;background:#eef7f2;line-height:1.7}
+.strip{justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.strip strong{font-size:17px;overflow-wrap:anywhere}
+.strip span{font-size:13px;color:var(--muted)}
+.track{border-radius:10px;height:4px;background:#e5efeb;overflow:hidden}
+.track b{display:block;height:100%;background:#208373;border-radius:8px;transition:width .3s}
+.answer{margin-top:20px;padding-top:19px;border-top:1px solid var(--edge)}
+.answer h3{font-size:16px;line-height:1.5}
+.answer .note{margin:4px 0 15px}
+.answer p{overflow-wrap:anywhere}
+.answer p+p{margin-top:12px}
+.answer b{display:block;font-size:13px;color:var(--teal);margin-bottom:4px}
+#reply:empty{display:none}
+#reply{margin-top:16px;background:white;border-radius:16px;padding:16px var(--pad);box-shadow:0 0 0 1px #143b3410}
+#reply .answer{margin:0;padding:0;border:none}
+#reply .note{margin:0 0 10px;font-size:12px;line-height:1.55}
+#reply h3{margin-bottom:12px}
+.native #reply{font-size:14px;color:#171a1d}
+.native #reply b{color:#165cbd}
+#options{margin:8px 2px 0;background:#ffffffcf;border-radius:14px;padding:14px 16px;font-size:13px}
+#options label{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;cursor:pointer}
+#options input{accent-color:var(--teal);width:16px;height:16px}
+#options p{margin-top:6px;color:var(--muted)}
+#playback{margin-top:12px;display:flex;align-items:center;gap:16px;padding:0 6px;font-size:12px;color:var(--muted)}
+#playback:empty{display:none}
+#playback button:first-of-type{margin-left:auto}
+#playback button{font-size:13px;min-height:32px}
+@media(hover:hover){
+ .tile:hover,.feature:hover{transform:translateY(-2px);box-shadow:0 5px 12px #17373514,inset 0 0 0 1px #48776525}
+ .query:hover,.row:hover,footer button:hover,.text:hover{color:#087564}
+ .primary:hover{background:#0a5548}
+ .soft:hover,.chips button:hover{background:#e1efea}
+}
+@media(max-width:485px){
+ :root{--pad:18px}
+ main{width:calc(100% - 24px);padding-top:16px}
+ header{height:151px;padding-top:19px}
+ h1{font-size:clamp(21px,6.3vw,28px)}
+ header.inner h1{font-size:22px}
+ header p{font-size:13px}
+ .grid{gap:9px}
+ .tile{padding:12px;gap:10px;min-height:70px}
+ .tile>svg{width:27px;height:27px}
+ .tile small,.feature small{font-size:12px}
+ .tile .go{display:none}
+ .group+.group{margin-top:16px}
+ .feature{padding:16px 14px;gap:12px;margin-top:18px}
+ .feature .scale{width:29px;height:29px}
+ .feature .go{width:25px;height:25px}
+ footer{font-size:12px;margin:8px 2px 0}
+}
+@media(max-width:370px){
+ :root{--pad:14px}
+ main{width:calc(100% - 16px);padding-top:8px}
+ .tile{gap:7px;padding:10px 8px}
+ .tile>svg{width:23px;height:23px}
+ .tile strong,.feature strong{font-size:16px}
+ .feature{gap:9px;padding:14px 10px}
+ .query span{font-size:12px}
+ header:not(.inner):after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#eff6f1ee,#eff6f1bd 44%,transparent 85%)}
+ footer{flex-wrap:wrap;font-size:11px;gap:3px}
+ footer button svg{display:none}
+}
+@media(max-width:330px){
+ .tile>svg,.feature .scale,footer button svg,.query span{display:none}
+ .query .go{margin-left:auto}
+ .tile{justify-content:center;text-align:center}
+ header{height:140px}
+ h1{font-size:19px}
+ header p{font-size:12px}
+ footer{flex-wrap:wrap;gap:2px 7px}
+ .actions{grid-template-columns:auto 1fr}
+}
+@media(max-width:270px){
+ :root{--pad:10px}
+ .tile{padding:8px 3px}
+ .tile small{font-size:11px}
+ .grid{gap:6px}
+ h1{font-size:17px}
+ header.inner h1{font-size:18px}
+ header p{max-width:100%;letter-spacing:0}
+ .brand span{font-size:12px}
+ .brand{gap:5px}
+ header:not(.inner):after{background:linear-gradient(90deg,#eff6f1,#eff6f1c9 61%,transparent)}
+ .feature .go{display:none}
+ .brand b{font-size:20px}
+}
+@media(min-width:486px) and (max-height:760px){
+ main{padding:10px 0}
+ header:not(.inner){height:146px;padding-top:18px}
+ .group+.group{margin-top:14px}
+ .tile{min-height:67px;padding-block:9px}
+ .feature{margin-top:16px;padding-block:13px}
+ .query{padding-block:15px}
+ footer{margin-top:6px}
+}
+/* Layout approximation of DingTalk's native template, including its 244 px bubble. */
+main.native{width:min(244px,calc(100% - 16px));--pad:12px}
+.native article{border-radius:14px;box-shadow:0 0 0 1px #d6dce2}
+main.native header,main.native[data-page=submitted] header.inner{height:auto;min-height:0;background:#e1edff;padding:12px}
+.native .brand,.native header:after,.native canvas,.native header p,.native article svg,.native .tile small,.native .feature small,.native .query span,.native article .answer,.native .chips,.native .row small{display:none}
+main.native header h1{font-family:inherit;font-size:15px;line-height:1.4;color:#165cbd;max-width:none;margin:0}
+.native #content{padding-top:10px;color:#171a1d}
+.native .intro{color:#62686f;overflow-wrap:anywhere;white-space:pre-line;margin-bottom:10px}
+.native .grid,.native .actions{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.native .group+.group{margin-top:12px}
+.native h2{margin:0 0 5px;letter-spacing:0}
+.native h2:after{display:none}
+.native .tile,.native .feature,.native .query,.native .soft,.native .primary{display:flex;align-items:center;justify-content:center;min-height:38px;padding:6px 8px;background:#f1f3f5;border-radius:22px;box-shadow:none;color:#171a1d;font-size:15px}
+.native .tile strong,.native .feature strong{font-size:15px;font-weight:500;letter-spacing:0}
+.native .group:first-of-type .tile,.native .primary.full{color:#1762bd}
+.native .feature,.native .primary:not(.full){background:#166ee0;color:white}
+.native .query{margin:8px 0 12px}
+.native .feature{margin-top:14px}
+.native .panel{padding-bottom:12px}
+.native .formline{margin-top:10px}
+.native textarea{min-height:46px;height:46px;padding:9px;font-size:14px}
+.native .actions{margin-top:12px}
+.native footer{flex-wrap:wrap;gap:2px;font-size:12px;margin-inline:0}
+.native footer svg{display:none}
+.native footer .inline{width:100%;justify-content:center}
+.native footer button{margin:0}
+.native .panel .grid{margin-top:8px;grid-template-columns:1fr;gap:5px}
+.native #playback{flex-wrap:wrap;gap:6px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<main><nav><strong><svg width="36" height="36" viewBox="0 0 24 24"><path d="M2 18L9 9L14 14L22 4 M14 4H22V12" stroke="currentColor" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Shi 股票咨询</strong>离线演示</nav>
-<article aria-live="polite"><header></header><section></section></article>
-<aside></aside>
-<footer>模拟进度 · 不会发送消息<button id="reset">重新开始</button></footer></main>
+</head>
+<body>
+<main>
+<article aria-labelledby="title">
+ <header>
+  <canvas id="landscape" aria-hidden="true"></canvas>
+  <div class="brand">
+   <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#115e52"/><circle cx="22.4" cy="9.7" r="3.1" fill="#f4cc83"/><path d="M4.8 21.8 12 9.7l7.5 12.1M10.1 22 17 14l4.7 5.7 2.3-3 3.5 5.2" stroke="#fffefa" stroke-width="1.8"/></svg>
+   <b>Shi</b><span>价值投顾</span>
+  </div>
+  <h1 id="title"></h1><p id="lead"></p>
+ </header>
+ <section id="content" tabindex="-1"></section>
+</article>
+<div id="reply" aria-live="polite"></div>
+<div id="playback"></div>
+<footer>
+ <span class="inline">离线预览</span>
+ <button id="native" aria-pressed="false">钉钉窄屏</button>
+ <button id="settings" aria-controls="options" aria-expanded="false">演示设置</button>
+ <button id="reset">重新开始</button>
+</footer>
+<div id="options" hidden>
+ <label><input type="checkbox" id="queue">模拟排队</label>
+ <p>仅在本页演示，不发送消息或查询行情。进度与用时均为模拟。设置对下次提交生效。</p>
+</div>
+</main>
 <script type="module">
-const randomUUID=()=>"local";
-const leaveHint="可以先忙，答复会发到这里";
-
-
+/* shi-data:start */
+const randomUUID = () => "local";
+const leaveHint = "可以先忙，答复会发到这里";
 const INTAKE_TOPICS = {
+	business: {
+		label: "这家公司靠什么赚钱？", button: "基本面", scene: "valuation", hint: "看盈利质量和竞争优势",
+		example: "贵州茅台 或 600519", focus: "看好哪块业务？", submit: "看公司",
+		brief: "靠什么赚钱", prompts: ["利润有水分吗", "优势能保持吗", "增长靠什么"],
+		analysis: "说明主营如何赚钱，核对利润与经营现金流是否匹配。找出增长动力、竞争优势及可能削弱它的信号，区分一次性收益和持续经营。",
+	},
 	quote: {
 		label: "查最新行情", button: "查行情", scene: "quote", hint: "看现价、涨跌幅和报价时间。",
 		example: "贵州茅台 或 600519", focus: "也可以指定日期", submit: "查行情",
 	},
 	drawdown: {
-		label: "为什么涨跌", button: "找原因", scene: "drawdown", hint: "对照大盘和公告找原因。",
-		example: "英伟达 或 NVDA", focus: "想看哪几天？", submit: "查原因",
+		label: "今天为什么涨跌？", button: "看今天", scene: "drawdown", movement: "today", hint: "看大盘、同行和公司消息",
+		example: "华锡有色 或 600301", focus: "哪一段让你在意？", submit: "找原因",
+		brief: "今天为何涨跌", prompts: ["跟着板块走吗", "冲高又回落", "有新公告吗"],
+		analysis: "先核对交易日、报价时间和实际涨跌方向。对照同期大盘和同行，再按时间核对公司公告、行业消息。说明哪种解释证据最强、还缺什么。盘后信息不能解释此前的盘中走势，只有日线不能认定盘中路径。休市、停牌或尚未开盘时标明状态与最近可用交易日，不把前一日当今天。",
+	},
+	recent: {
+		label: "最近这波涨跌，怎么回事？", button: "看近期", scene: "drawdown", movement: "recent", hint: "默认看近 5 个交易日",
+		example: "新金路 或 000510", focus: "想看多长时间？", submit: "看走势",
+		brief: "近5日波动解读", prompts: ["和同行比一比", "哪天变化最大", "近一个月"],
+		analysis: "默认复盘近五个交易日，用户指定区间优先。核对实际起止日和连续日线，引用对应的区间涨跌字段。找出关键转折，对照同段大盘、同行与当时已公开的公告，区分短期波动和经营预期变化。说明哪项后续证据值得关注。样本不足只说覆盖的时段，不能用单日快照代替区间表现。",
 	},
 	timing: {
-		label: "现在能买吗", button: "能买吗", scene: "timing", hint: "看买入时机和潜在风险。",
+		label: "现在买，还是再等等？", button: "能买吗", scene: "timing", hint: "看买入前提和等待条件",
 		example: "腾讯控股 或 00700", focus: "打算持有多久？", submit: "看时机",
+		brief: "现在买还是等", prompts: ["担心追高", "想长期持有", "刚涨怕错过"],
+		analysis: "从尚未买入的角度，说明现价已经反映了怎样的预期。分别给出现在买入要满足的前提、决定等待的理由和一个值得等的验证信号，不假设用户有仓位。",
+	},
+	add: {
+		label: "跌了，值得补仓吗？", button: "能补吗", scene: "drawdown", hint: "分清价格下跌和价值变化",
+		example: "山东黄金 或 600547", focus: "为什么想补仓？", submit: "看条件",
+		brief: "跌了是机会吗", prompts: ["想摊低成本", "担心业绩变差", "仓位已经很重"],
+		analysis: "先核实涨跌与时段，区分市场波动和盈利预期下修。假设今天没有持仓，重审买入理由。分别说明可考虑加仓、先观察、停止加仓的条件和集中风险，不把摊低成本当作理由。",
 	},
 	hold: {
-		label: "还要拿着吗", button: "还拿吗", scene: "timing", hint: "看持有理由和减仓信号。",
-		example: "宁德时代 或 300750", focus: "最担心什么？", submit: "看风险",
+		label: "还值得继续持有吗？", button: "还拿吗", scene: "drawdown", hint: "复核当初的买入理由",
+		example: "宁德时代 或 300750", focus: "当初为什么买？", submit: "看变化",
+		brief: "买入理由还在吗", prompts: ["一直没涨", "业绩不及预期", "担心利润回吐"],
+		analysis: "从已经持有的角度，把原先的买入理由与最新公告、经营和估值证据逐项核对，区分短期波动与前提改变。说明继续持有和重新考虑减仓或退出的分界。未说明买入理由时标明假设，不臆测成本和盈亏。",
+	},
+	exit: {
+		label: "什么时候该卖？", button: "该卖吗", scene: "timing", hint: "区分减仓和退出的信号",
+		example: "工商银行 或 601398", focus: "为什么想卖？", submit: "看信号",
+		brief: "减仓或退出信号", prompts: ["有盈利想落袋", "被套想回本", "买入逻辑变了"],
+		analysis: "分清估值透支、基本面变坏与短线波动。给出继续持有、减仓和退出各自的触发证据与误判风险。不能单凭盈亏或回本价判断。",
 	},
 	valuation: {
-		label: "现在贵不贵", button: "贵不贵", scene: "valuation", hint: "结合盈利和同行估值看现价。",
-		example: "贵州茅台 或 600519", focus: "想和哪家公司比？", submit: "看估值",
+		label: "现在贵不贵", button: "贵不贵", scene: "valuation", hint: "看现价需要怎样的增长",
+		example: "美格智能 或 002881", focus: "想和谁比较？", submit: "看估值",
+		brief: "估值与增长预期", prompts: ["合理价值区间", "增长放缓会怎样", "和同行比"],
+		analysis: "说明当前价格需要怎样的盈利和增长支撑。对照可核验的保守、基准和乐观情景，指出各自成立条件、安全边际与最敏感假设。资料不足时不虚构区间。",
+	},
+	challenge: {
+		label: "挑战我的判断", button: "找反证", scene: "valuation", hint: "找出可能推翻判断的证据",
+		example: "美格智能 或 002881", focus: "说说你的判断", submit: "找反证",
+		prompts: ["订单多了，利润就会涨", "跌了这么多，应该便宜了", "龙头的优势能一直保持"],
+		analysis: "把用户的看法改写为可检验的假设。未提供观点时选择影响估值的一个关键前提，标明是待验证假设，不归因于用户。列出支持证据、最有力的反证或替代解释、改变判断的条件和下一项可核验指标。不编造反证。",
 	},
 	income: {
 		label: "分红稳不稳", button: "看分红", scene: "income", hint: "看历年分红和现金流。",
@@ -69,10 +319,16 @@ const INTAKE_TOPICS = {
 }                                         ;
 
 const MENU_GROUPS = [
-	{ title: "股价涨跌", topics: ["quote", "drawdown"] },
-	{ title: "买入与持有", topics: ["timing", "hold"] },
-	{ title: "选股与跟踪", topics: ["valuation", "income", "catalyst", "etf"] },
+	{ title: "为什么涨跌", topics: ["drawdown", "recent"] },
+	{ title: "看懂公司", topics: ["business", "valuation"] },
+	{ title: "买卖怎么选", topics: ["timing", "hold"] },
 ]                                                              ;
+const MORE_TOPICS = ["add", "exit", "quote", "income", "catalyst", "etf"]                                          ;
+
+function intakeFocus(key             ) {
+	const topic        = INTAKE_TOPICS[key];
+	return topic.analysis ?? topic.hint;
+}
 
 function isIntakeTopic(value         )                       {
 	return typeof value === "string" && Object.hasOwn(INTAKE_TOPICS, value);
@@ -83,10 +339,13 @@ function isIntakeTopic(value         )                       {
 const CARD_TTL = 15 * 60_000;
 const SUBJECT_LIMIT = 80;
 const QUESTION_LIMIT = 400;
-const menuTitle = "Shi · 你想了解什么？";
-const menuHint = "点开后，告诉我股票名或代码";
+const menuTitle = "Shi · 股价变了，价值呢？";
+const menuHint = "聊聊你最惦记的那只股。";
+const moreTitle = "更多问题";
 const menuFallback = MENU_GROUPS.map(group => group.title + " · " +
-	group.topics.map(key => INTAKE_TOPICS[key].label).join("、")).join("\n\n") +
+	group.topics.map(key => INTAKE_TOPICS[key].label).join("  /  ")).join("\n\n") +
+	"\n\n挑战我的判断 · 说说你看好或看空的理由" +
+	"\n\n" + moreTitle + " · " + MORE_TOPICS.map(key => INTAKE_TOPICS[key].button).join("、") +
 	"\n\n直接发名称和问题，例如「腾讯控股现在贵不贵？」";
 
 function isMenuRequest(text        ) {
@@ -96,12 +355,15 @@ function isMenuRequest(text        ) {
 function cardCopy(view          ) {
 	switch (view.step) {
 		case "menu": return view.reuse
-			? { title: "继续问 · " + view.reuse, hint: "点选直接提交，换股发「菜单」" }
+			? { title: "继续问 · " + view.reuse, hint: "点选直接提交，挑战判断除外" }
 			: { title: menuTitle, hint: menuHint };
+		case "more": return view.reuse
+			? { title: moreTitle + " · " + view.reuse, hint: "点选直接提交" }
+			: { title: moreTitle, hint: "你还想了解什么？" };
 		case "expired": return { title: "卡片已过期", hint: "发送「菜单」打开新卡片。" };
 		case "form": {
 			const topic = INTAKE_TOPICS[view.topic];
-			return { title: topic.label, hint: topic.hint };
+			return { title: topic.label, hint: view.reuse ? "继续问 " + view.reuse + "，可补充你的判断" : topic.hint };
 		}
 		case "submitted": {
 			const { title, hint } = view.progress ?? { title: "已收到 · " + INTAKE_TOPICS[view.topic].button,
@@ -170,14 +432,23 @@ function createIntakeCards                                                 () {
 			if (action.revision !== view.revision && action.revision !== String(view.revision)) return { origin, view };
 			if (view.step === "submitted" && view.reuse && action.move === "again")
 				return transition({ step: "menu", reuse: view.reuse });
-			if (view.step === "menu" && action.move === "choose" && isIntakeTopic(action.topic)) {
-				if (!view.reuse) return transition({ step: "form", topic: action.topic });
+			if (view.step === "menu" && action.move === "more")
+				return transition({ step: "more", reuse: view.reuse });
+			if (view.step === "more" && action.move === "back")
+				return transition({ step: "menu", reuse: view.reuse });
+			// Published V3 templates also send lookup topics directly from the main menu.
+			if ((view.step === "menu" || view.step === "more") && action.move === "choose" && isIntakeTopic(action.topic)) {
+				// V4 still links to the old “为什么涨跌” action on its second page.
+				if (view.step === "more" && action.topic !== "drawdown" && !MORE_TOPICS.some(key => key === action.topic)) return { origin, view };
+				if (!view.reuse || action.topic === "challenge")
+					return transition({ step: "form", topic: action.topic, fromMore: view.step === "more", reuse: view.reuse });
 				const intake = { topic: action.topic, subject: view.reuse };
 				return { ...transition({ step: "submitted", topic: intake.topic, reuse: view.reuse }), intake };
 			}
-			if (view.step === "form" && action.move === "back") return transition({ step: "menu" });
+			if (view.step === "form" && action.move === "back")
+				return transition({ step: view.fromMore ? "more" : "menu", reuse: view.reuse });
 			if (view.step === "form" && action.move === "submit") {
-				const fields = readFields(action);
+				const fields = readFields(view.reuse && !action.subject ? { ...action, subject: view.reuse } : action);
 				if (typeof fields === "string") return { origin, view: { ...view, error: fields } };
 				const intake = { topic: view.topic, ...fields };
 				// Never echo form input to a group or reuse a free-form question as a security.
@@ -189,62 +460,772 @@ function createIntakeCards                                                 () {
 		},
 	};
 }
+const examples = {
+	"business": [
+		{
+			"title": "基本面 · 排队中",
+			"hint": "正在处理前面的问题\n已用 1 秒",
+			"state": "active"
+		},
+		{
+			"title": "基本面 · 核对代码",
+			"hint": "可以先忙，答复会发到这里\n已用 6 秒",
+			"state": "active"
+		},
+		{
+			"title": "基本面 · 正在查公司资料",
+			"hint": "可以先忙，答复会发到这里\n已用 11 秒",
+			"state": "active"
+		},
+		{
+			"title": "基本面 · 核对资料",
+			"hint": "已查到公司资料\n已用 16 秒",
+			"state": "active"
+		},
+		{
+			"title": "基本面 · 核对答复",
+			"hint": "已查到公司资料\n已用 21 秒",
+			"state": "active"
+		},
+		{
+			"title": "基本面 · 已回复",
+			"hint": "答复已发到本会话\n用时 21 秒",
+			"state": "done"
+		}
+	],
+	"quote": [
+		{
+			"title": "查行情 · 排队中",
+			"hint": "正在处理前面的问题\n已用 1 秒",
+			"state": "active"
+		},
+		{
+			"title": "查行情 · 核对代码",
+			"hint": "可以先忙，答复会发到这里\n已用 6 秒",
+			"state": "active"
+		},
+		{
+			"title": "查行情 · 获取报价",
+			"hint": "可以先忙，答复会发到这里\n已用 11 秒",
+			"state": "active"
+		},
+		{
+			"title": "查行情 · 核对资料",
+			"hint": "已查到行情\n已用 16 秒",
+			"state": "active"
+		},
+		{
+			"title": "查行情 · 核对答复",
+			"hint": "已查到行情\n已用 21 秒",
+			"state": "active"
+		},
+		{
+			"title": "查行情 · 已回复",
+			"hint": "答复已发到本会话\n用时 21 秒",
+			"state": "done"
+		}
+	],
+	"drawdown": [
+		{
+			"title": "看今天 · 排队中",
+			"hint": "正在处理前面的问题\n已用 1 秒",
+			"state": "active"
+		},
+		{
+			"title": "看今天 · 核对代码",
+			"hint": "可以先忙，答复会发到这里\n已用 6 秒",
+			"state": "active"
+		},
+		{
+			"title": "看今天 · 正在查资讯",
+			"hint": "可以先忙，答复会发到这里\n已用 11 秒",
+			"state": "active"
+		},
+		{
+			"title": "看今天 · 核对资料",
+			"hint": "已查到资讯\n已用 16 秒",
+			"state": "active"
+		},
+		{
+			"title": "看今天 · 核对答复",
+			"hint": "已查到资讯\n已用 21 秒",
+			"state": "active"
+		},
+		{
+			"title": "看今天 · 已回复",
+			"hint": "答复已发到本会话\n用时 21 秒",
+			"state": "done"
+		}
+	],
+	"recent": [
+		{
+			"title": "看近期 · 排队中",
+			"hint": "正在处理前面的问题\n已用 1 秒",
+			"state": "active"
+		},
+		{
+			"title": "看近期 · 核对代码",
+			"hint": "可以先忙，答复会发到这里\n已用 6 秒",
+			"state": "active"
+		},
+		{
+			"title": "看近期 · 正在查走势",
+			"hint": "可以先忙，答复会发到这里\n已用 11 秒",
+			"state": "active"
+		},
+		{
+			"title": "看近期 · 核对资料",
+			"hint": "已查到走势\n已用 16 秒",
+			"state": "active"
+		},
+		{
+			"title": "看近期 · 核对答复",
+			"hint": "已查到走势\n已用 21 秒",
+			"state": "active"
+		},
+		{
+			"title": "看近期 · 已回复",
+			"hint": "答复已发到本会话\n用时 21 秒",
+			"state": "done"
+		}
+	],
+	"timing": [
+		{
+			"title": "能买吗 · 排队中",
+			"hint": "正在处理前面的问题\n已用 1 秒",
+			"state": "active"
+		},
+		{
+			"title": "能买吗 · 核对代码",
+			"hint": "可以先忙，答复会发到这里\n已用 6 秒",
+			"state": "active"
+		},
+		{
+			"title": "能买吗 · 正在查走势",
+			"hint": "可以先忙，答复会发到这里\n已用 11 秒",
+			"state": "active"
+		},
+		{
+			"title": "能买吗 · 核对资料",
+			"hint": "已查到走势\n已用 16 秒",
+			"state": "active"
+		},
+		{
+			"title": "能买吗 · 核对答复",
+			"hint": "已查到走势\n已用 21 秒",
+			"state": "active"
+		},
+		{
+			"title": "能买吗 · 已回复",
+			"hint": "答复已发到本会话\n用时 21 秒",
+			"state": "done"
+		}
+	],
+	"add": [
+		{
+			"title": "能补吗 · 排队中",
+			"hint": "正在处理前面的问题\n已用 1 秒",
+			"state": "active"
+		},
+		{
+			"title": "能补吗 · 核对代码",
+			"hint": "可以先忙，答复会发到这里\n已用 6 秒",
+			"state": "active"
+		},
+		{
+			"title": "能补吗 · 正在查资讯",
+			"hint": "可以先忙，答复会发到这里\n已用 11 秒",
+			"state": "active"
+		},
+		{
+			"title": "能补吗 · 核对资料",
+			"hint": "已查到资讯\n已用 16 秒",
+			"state": "active"
+		},
+		{
+			"title": "能补吗 · 核对答复",
+			"hint": "已查到资讯\n已用 21 秒",
+			"state": "active"
+		},
+		{
+			"title": "能补吗 · 已回复",
+			"hint": "答复已发到本会话\n用时 21 秒",
+			"state": "done"
+		}
+	],
+	"hold": [
+		{
+			"title": "还拿吗 · 排队中",
+			"hint": "正在处理前面的问题\n已用 1 秒",
+			"state": "active"
+		},
+		{
+			"title": "还拿吗 · 核对代码",
+			"hint": "可以先忙，答复会发到这里\n已用 6 秒",
+			"state": "active"
+		},
+		{
+			"title": "还拿吗 · 正在查事件资料",
+			"hint": "可以先忙，答复会发到这里\n已用 11 秒",
+			"state": "active"
+		},
+		{
+			"title": "还拿吗 · 核对资料",
+			"hint": "已查到事件资料\n已用 16 秒",
+			"state": "active"
+		},
+		{
+			"title": "还拿吗 · 核对答复",
+			"hint": "已查到事件资料\n已用 21 秒",
+			"state": "active"
+		},
+		{
+			"title": "还拿吗 · 已回复",
+			"hint": "答复已发到本会话\n用时 21 秒",
+			"state": "done"
+		}
+	],
+	"exit": [
+		{
+			"title": "该卖吗 · 排队中",
+			"hint": "正在处理前面的问题\n已用 1 秒",
+			"state": "active"
+		},
+		{
+			"title": "该卖吗 · 核对代码",
+			"hint": "可以先忙，答复会发到这里\n已用 6 秒",
+			"state": "active"
+		},
+		{
+			"title": "该卖吗 · 正在查走势",
+			"hint": "可以先忙，答复会发到这里\n已用 11 秒",
+			"state": "active"
+		},
+		{
+			"title": "该卖吗 · 核对资料",
+			"hint": "已查到走势\n已用 16 秒",
+			"state": "active"
+		},
+		{
+			"title": "该卖吗 · 核对答复",
+			"hint": "已查到走势\n已用 21 秒",
+			"state": "active"
+		},
+		{
+			"title": "该卖吗 · 已回复",
+			"hint": "答复已发到本会话\n用时 21 秒",
+			"state": "done"
+		}
+	],
+	"valuation": [
+		{
+			"title": "贵不贵 · 排队中",
+			"hint": "正在处理前面的问题\n已用 1 秒",
+			"state": "active"
+		},
+		{
+			"title": "贵不贵 · 核对代码",
+			"hint": "可以先忙，答复会发到这里\n已用 6 秒",
+			"state": "active"
+		},
+		{
+			"title": "贵不贵 · 正在查公司资料",
+			"hint": "可以先忙，答复会发到这里\n已用 11 秒",
+			"state": "active"
+		},
+		{
+			"title": "贵不贵 · 核对资料",
+			"hint": "已查到公司资料\n已用 16 秒",
+			"state": "active"
+		},
+		{
+			"title": "贵不贵 · 核对答复",
+			"hint": "已查到公司资料\n已用 21 秒",
+			"state": "active"
+		},
+		{
+			"title": "贵不贵 · 已回复",
+			"hint": "答复已发到本会话\n用时 21 秒",
+			"state": "done"
+		}
+	],
+	"challenge": [
+		{
+			"title": "找反证 · 排队中",
+			"hint": "正在处理前面的问题\n已用 1 秒",
+			"state": "active"
+		},
+		{
+			"title": "找反证 · 核对代码",
+			"hint": "可以先忙，答复会发到这里\n已用 6 秒",
+			"state": "active"
+		},
+		{
+			"title": "找反证 · 正在查公司资料",
+			"hint": "可以先忙，答复会发到这里\n已用 11 秒",
+			"state": "active"
+		},
+		{
+			"title": "找反证 · 核对资料",
+			"hint": "已查到公司资料\n已用 16 秒",
+			"state": "active"
+		},
+		{
+			"title": "找反证 · 分析资料",
+			"hint": "已查到 3 类资料\n已用 21 秒",
+			"state": "active"
+		},
+		{
+			"title": "找反证 · 分析资料",
+			"hint": "已查到 3 类资料\n已用 51 秒",
+			"state": "active"
+		},
+		{
+			"title": "找反证 · 分析资料",
+			"hint": "已查到 3 类资料\n已用 1 分 21 秒 · 可先忙",
+			"state": "active"
+		},
+		{
+			"title": "找反证 · 核对答复",
+			"hint": "已查到 3 类资料\n已用 1 分 26 秒 · 可先忙",
+			"state": "active"
+		},
+		{
+			"title": "找反证 · 已回复",
+			"hint": "答复已发到本会话\n用时 1 分 26 秒",
+			"state": "done"
+		}
+	],
+	"income": [
+		{
+			"title": "看分红 · 排队中",
+			"hint": "正在处理前面的问题\n已用 1 秒",
+			"state": "active"
+		},
+		{
+			"title": "看分红 · 核对代码",
+			"hint": "可以先忙，答复会发到这里\n已用 6 秒",
+			"state": "active"
+		},
+		{
+			"title": "看分红 · 正在查公司资料",
+			"hint": "可以先忙，答复会发到这里\n已用 11 秒",
+			"state": "active"
+		},
+		{
+			"title": "看分红 · 核对资料",
+			"hint": "已查到公司资料\n已用 16 秒",
+			"state": "active"
+		},
+		{
+			"title": "看分红 · 核对答复",
+			"hint": "已查到公司资料\n已用 21 秒",
+			"state": "active"
+		},
+		{
+			"title": "看分红 · 已回复",
+			"hint": "答复已发到本会话\n用时 21 秒",
+			"state": "done"
+		}
+	],
+	"catalyst": [
+		{
+			"title": "查日程 · 排队中",
+			"hint": "正在处理前面的问题\n已用 1 秒",
+			"state": "active"
+		},
+		{
+			"title": "查日程 · 核对代码",
+			"hint": "可以先忙，答复会发到这里\n已用 6 秒",
+			"state": "active"
+		},
+		{
+			"title": "查日程 · 正在查事件资料",
+			"hint": "可以先忙，答复会发到这里\n已用 11 秒",
+			"state": "active"
+		},
+		{
+			"title": "查日程 · 核对资料",
+			"hint": "已查到事件资料\n已用 16 秒",
+			"state": "active"
+		},
+		{
+			"title": "查日程 · 核对答复",
+			"hint": "已查到事件资料\n已用 21 秒",
+			"state": "active"
+		},
+		{
+			"title": "查日程 · 已回复",
+			"hint": "答复已发到本会话\n用时 21 秒",
+			"state": "done"
+		}
+	],
+	"etf": [
+		{
+			"title": "选ETF · 排队中",
+			"hint": "正在处理前面的问题\n已用 1 秒",
+			"state": "active"
+		},
+		{
+			"title": "选ETF · 核对代码",
+			"hint": "可以先忙，答复会发到这里\n已用 6 秒",
+			"state": "active"
+		},
+		{
+			"title": "选ETF · 正在查ETF 资料",
+			"hint": "可以先忙，答复会发到这里\n已用 11 秒",
+			"state": "active"
+		},
+		{
+			"title": "选ETF · 核对资料",
+			"hint": "已查到ETF 资料\n已用 16 秒",
+			"state": "active"
+		},
+		{
+			"title": "选ETF · 核对答复",
+			"hint": "已查到ETF 资料\n已用 21 秒",
+			"state": "active"
+		},
+		{
+			"title": "选ETF · 已回复",
+			"hint": "答复已发到本会话\n用时 21 秒",
+			"state": "done"
+		}
+	]
+};
+/* shi-data:end */
 
-const section=document.querySelector("section");
-let cards,id,view,subject="",question="";
-const aside=document.querySelector("aside");
-const examples={"quote":[{"title":"查行情 · 排队中","hint":"正在处理前面的问题\n已用 1 秒","state":"active"},{"title":"查行情 · 核对代码","hint":"可以先忙，答复会发到这里\n已用 6 秒","state":"active"},{"title":"查行情 · 获取报价","hint":"可以先忙，答复会发到这里\n已用 11 秒","state":"active"},{"title":"查行情 · 核对资料","hint":"已查到行情\n已用 16 秒","state":"active"},{"title":"查行情 · 核对答复","hint":"已查到行情\n已用 21 秒","state":"active"},{"title":"查行情 · 已回复","hint":"答复已发到本会话\n用时 21 秒","state":"done"}],"drawdown":[{"title":"找原因 · 排队中","hint":"正在处理前面的问题\n已用 1 秒","state":"active"},{"title":"找原因 · 核对代码","hint":"可以先忙，答复会发到这里\n已用 6 秒","state":"active"},{"title":"找原因 · 正在查资讯","hint":"可以先忙，答复会发到这里\n已用 11 秒","state":"active"},{"title":"找原因 · 核对资料","hint":"已查到资讯\n已用 16 秒","state":"active"},{"title":"找原因 · 核对答复","hint":"已查到资讯\n已用 21 秒","state":"active"},{"title":"找原因 · 已回复","hint":"答复已发到本会话\n用时 21 秒","state":"done"}],"timing":[{"title":"能买吗 · 排队中","hint":"正在处理前面的问题\n已用 1 秒","state":"active"},{"title":"能买吗 · 核对代码","hint":"可以先忙，答复会发到这里\n已用 6 秒","state":"active"},{"title":"能买吗 · 正在查走势","hint":"可以先忙，答复会发到这里\n已用 11 秒","state":"active"},{"title":"能买吗 · 核对资料","hint":"已查到走势\n已用 16 秒","state":"active"},{"title":"能买吗 · 核对答复","hint":"已查到走势\n已用 21 秒","state":"active"},{"title":"能买吗 · 已回复","hint":"答复已发到本会话\n用时 21 秒","state":"done"}],"hold":[{"title":"还拿吗 · 排队中","hint":"正在处理前面的问题\n已用 1 秒","state":"active"},{"title":"还拿吗 · 核对代码","hint":"可以先忙，答复会发到这里\n已用 6 秒","state":"active"},{"title":"还拿吗 · 正在查事件资料","hint":"可以先忙，答复会发到这里\n已用 11 秒","state":"active"},{"title":"还拿吗 · 核对资料","hint":"已查到事件资料\n已用 16 秒","state":"active"},{"title":"还拿吗 · 核对答复","hint":"已查到事件资料\n已用 21 秒","state":"active"},{"title":"还拿吗 · 已回复","hint":"答复已发到本会话\n用时 21 秒","state":"done"}],"valuation":[{"title":"贵不贵 · 排队中","hint":"正在处理前面的问题\n已用 1 秒","state":"active"},{"title":"贵不贵 · 核对代码","hint":"可以先忙，答复会发到这里\n已用 6 秒","state":"active"},{"title":"贵不贵 · 正在查公司资料","hint":"可以先忙，答复会发到这里\n已用 11 秒","state":"active"},{"title":"贵不贵 · 核对资料","hint":"已查到公司资料\n已用 16 秒","state":"active"},{"title":"贵不贵 · 核对答复","hint":"已查到公司资料\n已用 21 秒","state":"active"},{"title":"贵不贵 · 已回复","hint":"答复已发到本会话\n用时 21 秒","state":"done"}],"income":[{"title":"看分红 · 排队中","hint":"正在处理前面的问题\n已用 1 秒","state":"active"},{"title":"看分红 · 核对代码","hint":"可以先忙，答复会发到这里\n已用 6 秒","state":"active"},{"title":"看分红 · 正在查公司资料","hint":"可以先忙，答复会发到这里\n已用 11 秒","state":"active"},{"title":"看分红 · 核对资料","hint":"已查到公司资料\n已用 16 秒","state":"active"},{"title":"看分红 · 核对答复","hint":"已查到公司资料\n已用 21 秒","state":"active"},{"title":"看分红 · 已回复","hint":"答复已发到本会话\n用时 21 秒","state":"done"}],"catalyst":[{"title":"查日程 · 排队中","hint":"正在处理前面的问题\n已用 1 秒","state":"active"},{"title":"查日程 · 核对代码","hint":"可以先忙，答复会发到这里\n已用 6 秒","state":"active"},{"title":"查日程 · 正在查事件资料","hint":"可以先忙，答复会发到这里\n已用 11 秒","state":"active"},{"title":"查日程 · 核对资料","hint":"已查到事件资料\n已用 16 秒","state":"active"},{"title":"查日程 · 分析资料","hint":"已查到 4 类资料\n已用 21 秒","state":"active"},{"title":"查日程 · 分析资料","hint":"已查到 4 类资料\n已用 51 秒","state":"active"},{"title":"查日程 · 分析资料","hint":"已查到 4 类资料\n已用 1 分 21 秒 · 可先忙","state":"active"},{"title":"查日程 · 核对答复","hint":"已查到 4 类资料\n已用 1 分 26 秒 · 可先忙","state":"active"},{"title":"查日程 · 已回复","hint":"答复已发到本会话\n用时 1 分 26 秒","state":"done"}],"etf":[{"title":"选ETF · 排队中","hint":"正在处理前面的问题\n已用 1 秒","state":"active"},{"title":"选ETF · 核对代码","hint":"可以先忙，答复会发到这里\n已用 6 秒","state":"active"},{"title":"选ETF · 正在查ETF 资料","hint":"可以先忙，答复会发到这里\n已用 11 秒","state":"active"},{"title":"选ETF · 核对资料","hint":"已查到ETF 资料\n已用 16 秒","state":"active"},{"title":"选ETF · 核对答复","hint":"已查到ETF 资料\n已用 21 秒","state":"active"},{"title":"选ETF · 已回复","hint":"答复已发到本会话\n用时 21 秒","state":"done"}]};
-let timer,frames=[],pos=0,paused=false,queued=false;
-function start(){clearTimeout(timer);paused=false;queued=false;cards=createIntakeCards();({id,view}=cards.open({chatType:"direct"}));subject=question="";render()}
+// A fixed seed keeps the ink landscape identical on every screen. No external assets.
+function landscape(canvas) {
+ const c=canvas.getContext("2d");
+ if(!c)return;
+ canvas.width=1416;canvas.height=498;c.scale(3,3);
+ let seed=731;
+ const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+ function gradient(x,y,a,b,...colors){
+  const g=c.createLinearGradient(x,y,a,b);
+  colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));return g;
+ }
+ function line(x,y,a,b,ink,width=.45) {
+  c.strokeStyle=ink;c.lineWidth=width;c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.stroke();
+ }
+ c.fillStyle=gradient(0,0,0,166,"#e3efea","#faf7e8","#d0e5dc");
+ c.fillRect(0,0,472,166);
+ const halo=c.createRadialGradient(365,54,8,365,54,101);
+ halo.addColorStop(0,"#ffe3b4");halo.addColorStop(1,"#ffedbe00");
+ c.fillStyle=halo;c.fillRect(0,0,472,166);
+ c.fillStyle=gradient(0,33,0,78,"#ed9351","#f6bf79");
+ c.beginPath();c.arc(367,56,21,0,Math.PI*2);c.fill();
+ for(let i=0;i<95;i++){
+  const x=210+rand()*270,y=23+rand()*56;
+  line(x,y,x+12+rand()*72,y-.3,"#fffcef56",rand()*.8)
+ }
+ const pine=(x,y,h,color)=>{
+  line(x,y,x-h*.04,y-h,color,h*.045);
+  c.fillStyle=color;
+  for(let i=0;i<9;i++){
+   const dy=i*h*.081, w=(.045+i*.021)*h;
+   for(const side of [-1,1]){
+    c.beginPath();c.moveTo(x,y-h+dy);
+    c.lineTo(x+w*side*(.7+rand()*.5),y-h+dy+h*.17);
+    c.lineTo(x-h*.02,y-h+dy+h*.115);c.fill();
+   }
+  }
+ };
+ function hill(points,ink,base,bottom,trees=0) {
+  const edge=[];
+  function split(x,y,a,b) {
+   if(a-x<=.6){edge.push([x,y]);return}
+   const mid=(x+a)/2,v=(y+b)/2+(rand()-.5)*Math.pow(a-x,.73)*.74;
+   split(x,y,mid,v);split(mid,v,a,b)
+  }
+  for(let i=1;i<points.length;i++)split(...points[i-1],...points[i]);
+  const minY=Math.min(...points.map(p=>p[1]));
+  c.beginPath();c.moveTo(points[0][0],bottom);
+  for(const [x,y] of edge)c.lineTo(x,y);
+  c.lineTo(points.at(-1)[0],bottom);c.closePath();
+  c.fillStyle=gradient(0,minY,0,bottom,ink,base);c.fill();
+  c.save();c.clip();
+  for(const [x,y] of edge){
+   const w=rand()*6,h=rand()*(bottom-y);
+   line(x,y,x-w,y+h,rand()>.48?"#ffffff16":"#173c3812",rand()*1.6);
+  }
+  c.restore();
+  if(trees)for(const [x,y] of edge)if(rand()<.34)pine(x,y+1,rand()*trees*(bottom-y)/(bottom-minY)+1,ink+"99")
+ }
+ hill([[140,114],[249,75],[272,82],[303,62],[324,71],[348,64],[366,81],[413,55],[473,62]],"#a7c7bf","#f0f2e4",114);
+ hill([[200,119],[255,95],[290,97],[323,75],[349,94],[382,81],[406,74],[433,54],[473,42]],"#76a69f","#e0ede4",120);
+ hill([[265,122],[334,106],[371,85],[386,91],[401,86],[426,69],[449,77],[473,50]],"#46847f","#d1e6dc",123,3);
+ c.fillStyle=gradient(0,116,0,168,"#e3eee4","#abcfc7","#dfede6");c.fillRect(0,116,472,53);
+ for(let i=0;i<560;i++){
+  const x=100+rand()*380,y=116+rand()*50;
+  line(x,y,x+rand()*20,y,rand()>.3?"#fcfff97a":"#41796c2a",rand()*.82)
+ }
+ for(let i=0;i<80;i++){
+  const x=363+(rand()-.5)*29,y=116+rand()*48;
+  line(x,y,x+rand()*9,y,"#ffe8b9aa",rand()*.9)
+ }
+ hill([[0,76],[169,89],[232,112],[259,99],[297,111],[339,128]],"#73aba0","#d7e8de",128,4);
+ hill([[361,138],[390,116],[414,112],[437,92],[465,82],[474,76]],"#2b6b64","#97bdb3",138,8);
+ hill([[132,150],[210,127],[247,119],[289,137],[305,151]],"#447f75","#c7dfd2",151,6);
+ hill([[388,168],[411,151],[439,138],[455,131],[474,118]],"#134742","#378077",168,16);
+ for(let i=0;i<28;i++){
+  const x=428+rand()*49;
+  pine(x,148-(x-428)*.45,rand()*(x-412)*.75+9,"#154d47ce")
+ }
+ // Small skiff and reflection.
+ c.fillStyle="#244d49";c.beginPath();c.moveTo(312,140);c.quadraticCurveTo(326,142.3,344,139);
+ c.lineTo(339,143);c.lineTo(318,143);c.fill();
+ line(326,140,325,135,"#2b534c",2.1);line(324,136,336,145,"#285650",.65);
+ c.beginPath();c.moveTo(322,136);c.lineTo(325,133.5);c.lineTo(328,136);c.fill();
+ for(let i=0;i<28;i++){
+  const x=315+rand()*22,y=144+rand()*4;line(x,y,x+rand()*7,y,"#29554d55",.55)
+ }
+ for(const [x,y,s] of [[300,40,1.1],[314,33,.8],[323,45,.65],[342,29,.52],[291,49,.52]]){
+  c.lineWidth=.93*s;c.strokeStyle="#2f5550";c.beginPath();c.moveTo(x-5*s,y-2*s);
+  c.quadraticCurveTo(x-1*s,y-2*s,x,y);c.quadraticCurveTo(x+2*s,y-3*s,x+5*s,y-3*s);c.stroke()
+ }
+ c.fillStyle=gradient(0,0,340,0,"#edf5ef","#edf5effb","#edf5eff3","#edf5efbd","#edf5ef00");c.fillRect(0,0,340,166);
+ const img=c.getImageData(0,0,canvas.width,canvas.height);
+ for(let i=0;i<img.data.length;i+=4){
+  const noise=(rand()-.5)*13;
+  for(let j=0;j<3;j++)img.data[i+j]+=noise
+ }
+ c.putImageData(img,0,0);
+}
+const paths={
+ mobile:'M9 3h14q2 0 2 2v22q0 2-2 2H9q-2 0-2-2V5q0-2 2-2zm5 22h4',
+ business:'M5 28V12l12-6v22m0-15 10 4v11M3 28h26M9 15v1m4-3v1m-4 6v1m4-3v1m8 2v1m3 0v1M10 28v-3h3v3',
+ valuation:'M16 5v22m-6 1h12M5 10l22-3M8 10l-5 10h10L8 10zm16-2-5 10h10L24 8zM3 20q5 7 10 0m6-2q5 7 10 0',
+ timing:'M4 25V7m0 18h24M8 19l6-6 5 4L28 7m-7 0h7v7M10 25v-2m6 2v-6m6 6v-4',
+ add:'M6 12V5m0 7h4v7H3v-7h3m0 7v4m10-6V9m0 8h-3v6h4m-1 0v4m8-16V4m-3 7h6v5m-6-5v4m-2 9a6 6 0 1 0 12 0 6 6 0 1 0-12 0m6-3v6m-3-3h6',
+ hold:'M16 3C13 6 9 7 5 8v7c0 7 5 11 11 14 6-3 11-7 11-14V8c-4-1-8-2-11-5zm-5 13 3.5 3.5L22 12',
+ exit:'M7 29V5m0 1c8-6 12 5 21 0l-4 6 4 6c-9 5-13-6-21 0M3 29h10',
+ challenge:'M3 7h19a4 4 0 0 1 4 4v9H12l-6 5v-5H3zM9 12h10M9 16h6M12 24h9l6 5v-5h3V13',
+ quote:'M3 26h26M6 22V12m6 10V5m6 17v-8m6 8V8',
+ drawdown:'M4 15a10 10 0 1 0 20 0 10 10 0 1 0-20 0m18 7 7 7M8 17l4-5 4 4 4-5',
+ recent:'M4 7h24v21H4zM4 12h24M10 4v6m12-6v6M8 23l5-6 5 4 6-6',
+ income:'M4 11a12 5 0 1 0 24 0 12 5 0 1 0-24 0m0 0v11a12 5 0 0 0 24 0V11M4 16a12 5 0 0 0 24 0',
+ catalyst:'M5 7h22v21H5zM10 4v6m11-6v6M6 14h20M10 20h4m4 0h4m-12 4h4',
+ etf:'M15 5a12 12 0 1 0 12 12H15zM19 3v10h10A11 11 0 0 0 19 3Z',
+ grid:'M5 5h8v8H5zm14 0h8v8h-8zM5 19h8v8H5zm14 0h8v8h-8z',
+ right:'M12 7l9 9-9 9',arrow:'M5 16h22M18 7l9 9-9 9',back:'M25 16H7m9-9-9 9 9 9',
+ settings:'M4 10h13m7 0h4M4 22h4m7 0h13M17 10a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M8 22a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0',
+ reset:'M5 14A11 11 0 1 1 8 25M5 5v10h10'
+};
+function icon(key,cl=""){
+ const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+ svg.setAttribute("viewBox","0 0 32 32");svg.setAttribute("aria-hidden","true");
+ svg.setAttribute("class",cl);const path=document.createElementNS(svg.namespaceURI,"path");path.setAttribute("d",paths[key]);svg.append(path);return svg;
+}
+function waves(){
+ const svg=icon("arrow","waves");svg.setAttribute("viewBox","0 0 180 90");
+ svg.firstChild.setAttribute("d",Array.from({length:32},(_,i)=>
+   "M-5 "+(115+i*2)+" C70 "+(96-i*3)+" 80 "+(-65+i*6)+" 188 "+(5+i*4)).join(" "));
+ svg.style.opacity=".45";return svg
+}
+
+// These prompts describe the reasoning a user can expect, without inventing market facts.
+const guides={
+ business:["这门生意能持续赚钱吗？","拆开主营收入、利润率和经营现金流，看利润有没有变成现金。","如果利润增加但回款长期变慢，值得再查应收账款和客户结构。"],
+ valuation:["现在的价格，需要怎样的业绩？","将同币种报价与各估值情景对照，分清哪些增长预期已经体现在价格里。","如果增长放缓，原来的价值区间还成立吗？"],
+ timing:["买入的前提是什么？","对照公司价值和当前价格，分开看企业质量与入场时机。","如果只有最乐观的假设才能支撑价格，还有什么证据值得等待？"],
+ add:["价格跌了，价值也变了吗？","先核对这段时间的跌幅、行业表现和公司公告，再看盈利前提是否变化。","假设之前没有买过，你今天还会因为同样的理由买入吗？"],
+ hold:["最初的买入理由还成立吗？","把原先的预期与最新经营数据逐项核对，区分短期股价波动和生意本身的变化。","下一份财报里，哪个信号最可能让你改变持有判断？"],
+ exit:["是什么让你想卖？","分别看估值过高、盈利能力走弱和短期波动，对照继续持有、减仓与退出的条件。","不看浮盈或浮亏，只看未来经营前景，你还会做出同样的选择吗？"],
+ challenge:["这个判断可能错在哪里？","把观点拆成可验证的前提，再找一个也能解释现象的原因。","如果原先预期利润能持续增长，哪些变化会让你下调预期？可以从利润率和回款开始查。"],
+ quote:["报价属于哪个时点？","核对证券、市场、币种及报价时点。","如指定日期，还会确认当天是否为交易日。"],
+ income:["分红能否持续？","区分历史派息和待实施的分红，核对经营现金流和派息负担。","如果盈利下降，现金流能否继续覆盖分红？"],
+ catalyst:["哪些日期已经确认？","区分预约披露与实际公告，核对事件窗口和交易日历。","哪些事件可能改变原来的盈利假设？"],
+ etf:["这只基金实际持有什么？","核对跟踪指数、持仓集中度、费率和折溢价。","与已有持仓相比，新增的是分散效果还是重复暴露？"]
+};
+// The same fictional company, first on the evening of the announcement, then two sessions later.
+const movementExamples={
+ drawdown:[
+  "早盘同跌，午后没跟上反弹",
+  ["盘面发生了什么","早盘它和同行一起走低。午后板块收复了大半跌幅，它却还在低位。"],
+  ["可能的影响因素","早盘下跌可能和板块整体走弱有关。公司收盘后才发布业绩预告，时间上解释不了早盘的下跌。"],
+  ["还有哪些疑点","为什么午后没跟上反弹？目前还没找到能解释这段走势的公开消息。"]
+ ],
+ recent:[
+  "第三天起，它开始落后同行",
+  ["这波走势的转折","前两天它跟着板块走。第三天下午，同行反弹，它没跟上。接下来两天，它继续落后。"],
+  ["可能的影响因素","第三天收盘后的业绩预告提到原料涨价。这是解释后两天走弱的一条线索，解释不了更早的分化。"],
+  ["接下来留意什么","看下份财报的毛利率。如果公司能把新增成本转给客户，原料涨价对利润的影响可能比担心的小。"]
+ ]
+};
+const counterexamples=[
+ "假设新订单来自大幅降价，即使收入增长，利润也可能下滑。可以核对毛利率和回款。",
+ "如果盈利预期下调得更多，即使股价跌了，估值也可能变贵。可以对照下跌前后的盈利预期。",
+ "如果公司靠降价才能守住市场份额，领先优势就可能在削弱。可以对照同行的份额和毛利率。"
+];
+const $=s=>document.querySelector(s),section=$("#content"),bar=$("#playback");
+function el(tag,parent,text,cl){
+ const e=document.createElement(tag);if(text)e.textContent=text;if(cl)e.className=cl;parent.append(e);return e
+}
+function btn(parent,text,fn,cl){
+ const e=el("button",parent,text,cl);e.type="button";e.onclick=fn;return e
+}
+let cards,id,view,subject,drafts,timer,frames,pos,paused,submitted,native=false;
+function start(){
+ clearTimeout(timer);cards=createIntakeCards();({id,view}=cards.open({chatType:"direct"}));
+ subject="";drafts={};submitted=null;paused=false;frames=[];pos=0;
+ $("#queue").checked=false;$("#options").hidden=true;$("#settings").setAttribute("aria-expanded","false");render()
+}
 function act(move,fields={}){
- const next=cards.act(id,()=>true,{move,revision:view.revision,...fields});view=next.view;
- if(view.error){document.getElementById("error").textContent=view.error;return}
+ const next=cards.act(id,()=>true,{move,revision:view.revision,...fields});
+ if(!next)return;
+ view=next.view;
+ if(view.error){
+  $("#error").textContent=view.error;$("#s")?.setAttribute("aria-invalid","true");$("#s")?.focus();return
+ }
  clearTimeout(timer);
  if(next.intake){
-  frames=examples[next.intake.topic].slice(queued?0:1);
-  pos=0;paused=false;
+  submitted=next.intake;
+  subject=submitted.subject;drafts={};frames=examples[submitted.topic].slice($("#queue").checked?0:1);pos=0;paused=false
  }
- render()
+ render();
+ if(view.step==="form")($("#s")||$("#q")).focus({preventScroll:true});
+ else section.focus({preventScroll:true});
+ if(document.body.getBoundingClientRect().top<0)window.scrollTo(0,0)
+}
+function showMenu(){
+ for(const {title,topics} of MENU_GROUPS){
+  const group=el("div",section,"","group");
+  el("h2",group,title);const grid=el("div",group,"","grid");
+  for(const key of topics){
+   const t=INTAKE_TOPICS[key],button=btn(grid,"",()=>act("choose",{topic:key}),"tile");
+   button.append(icon(key));const text=el("span",button);
+   el("strong",text,t.button);el("small",text,t.brief);button.append(icon("right","go"))
+  }
+ }
+ const special=btn(section,"",()=>act("choose",{topic:"challenge"}),"feature");
+ special.append(waves(),icon("challenge","scale"));const copy=el("span",special);
+ el("strong",copy,INTAKE_TOPICS.challenge.label);el("small",copy,"说说你的想法，让 Shi 帮你找反证");
+ special.append(icon("arrow","go"));
+ const other=btn(section,moreTitle,()=>act("more"),"query");other.prepend(icon("grid"));
+ el("span",other,"补仓、卖出、行情等");other.append(icon("right","go"))
+}
+function showMore(){
+ const list=el("div",section,"","panel");
+ if(native){
+  const grid=el("div",list,"","grid");
+  for(const topic of MORE_TOPICS)btn(grid,INTAKE_TOPICS[topic].label,()=>act("choose",{topic}),"tile");
+  btn(grid,"返回主菜单",()=>act("back"),"tile");return
+ }
+ for(const key of MORE_TOPICS){
+  const t=INTAKE_TOPICS[key],b=btn(list,"",()=>act("choose",{topic:key}),"row");
+  b.append(icon(key));const text=el("span",b);el("strong",text,t.button);el("small",text,t.hint);b.append(icon("right","go"))
+ }
+ btn(list,"返回主菜单",()=>act("back"),"soft full").prepend(icon("back"))
+}
+function showForm(){
+ const key=view.topic,t=INTAKE_TOPICS[key],f=el("form",section,"","panel");
+ const isChallenge=key==="challenge";
+ if(!view.reuse||native){
+  el("label",f,native?"名称或代码":key==="etf"?"ETF 名称或代码":"股票名称或代码").htmlFor="s";
+  const s=el("input",f);s.id="s";s.maxLength=SUBJECT_LIMIT;s.value=subject;s.placeholder=native?view.reuse||t.example:"例如 "+t.example;s.autocomplete="off";
+  s.setAttribute("aria-required","true");s.setAttribute("aria-describedby","error");
+  s.oninput=()=>{subject=s.value;s.removeAttribute("aria-invalid");$("#error").textContent=""}
+ }
+ const error=native?el("span",f.querySelector("label")):el("p",f);error.id="error";error.setAttribute("role","alert");
+ const label=el("label",f,isChallenge?"我看好或看空它，因为…":t.focus,"formline");label.htmlFor="q";
+ label.hidden=native;
+ if(native)label.style.display="none";
+ el("span",label,"选填");
+ const q=el("textarea",f);q.id="q";q.maxLength=QUESTION_LIMIT;q.value=drafts[key]||"";q.rows=2;
+ q.placeholder=isChallenge?"写下一个判断，或选下方示例":t.prompts?"写下你的想法，也可以点选下方提示":"可以补充具体问题";
+ if(native){q.placeholder="选填 · "+t.focus;q.setAttribute("aria-label",q.placeholder)}
+ const chips=el("div",f,"","chips");
+ function sync(){
+  drafts[key]=q.value;
+  for(const chip of chips.children)chip.setAttribute("aria-pressed",String(q.value.split("；").includes(chip.textContent)))
+ }
+ for(const prompt of t.prompts||[]){
+  btn(chips,prompt,()=>{
+   const parts=q.value.split("；").filter(Boolean);
+   const next=(parts.includes(prompt)?parts.filter(p=>p!==prompt):[...parts,prompt]).join("；");
+   if(next.length>QUESTION_LIMIT){error.textContent="请先缩短补充问题。";return}
+   error.textContent="";q.value=next;sync()
+  })
+ }
+ q.oninput=sync;sync();
+ if(isChallenge&&!native)el("p",f,"留空时，Shi 会选一个影响估值的关键假设来检验。","note");
+ const actions=el("div",f,"","actions");
+ btn(actions,"返回",()=>act("back"),"soft").prepend(icon("back"));
+ const send=el("button",actions,t.submit,"primary center");send.type="submit";send.append(icon("arrow"));
+ f.onsubmit=e=>{e.preventDefault();act("submit",{subject:native?subject:view.reuse||subject,question:q.value})}
 }
 function advance(){
  clearTimeout(timer);
  if(view.step!=="submitted"||pos>=frames.length)return;
  view={...view,progress:frames[pos++]};render()
 }
-function controls(){
- aside.replaceChildren();
- if(view.step!=="submitted"){
-  const label=el("label",aside),check=el("input",label);
-  check.type="checkbox";check.checked=queued;check.onchange=()=>{queued=check.checked};
-  label.append("模拟前一个问题还在处理");return;
+function progress(){
+ const panel=el("div",section,"","panel");
+ const done=pos===frames.length;
+ const status=el("div",panel,"","strip");status.setAttribute("role","status");
+ if(native)status.style.display="none";
+ el("strong",status,submitted.subject);
+ const [hint,time]=view.progress?.hint.split("\n")||["已收到"];
+ el("span",status,time||"模拟进度");
+ if(!native){const track=el("div",panel,"","track");el("b",track).style.width=(pos+1)*100/(frames.length+1)+"%"}
+ if(done){
+  const sample=movementExamples[submitted.topic];
+  const answer=el("div",sample?$("#reply"):panel,"","answer");
+  const [title,why,check]=sample||guides[submitted.topic];
+  if(sample)el("p",answer,"虚构示例 · 与所填股票无关","note");
+  el("h3",answer,title);
+  if(!sample)el("p",answer,"分析思路示例 · 未查询这只股票的实际数据","note");
+  if(!sample&&submitted.question)el("p",answer,"你的想法 · "+submitted.question,"tip");
+  const chosen=submitted.topic==="challenge"?INTAKE_TOPICS.challenge.prompts.findIndex(p=>submitted.question?.includes(p)):-1;
+  const sections=sample?sample.slice(1):[["核对依据",why],[chosen>=0?"反例示范":"再想一步",counterexamples[chosen]??check]];
+  for(const [name,text] of sections){
+   const p=el("p",answer);el("b",p,name);p.append(text)
+  }
+  el("span",bar,"离线演示结束");btn(bar,"再看一次",()=>{pos=0;paused=false;delete view.progress;render()},"text")
+ }else{
+  if(!native)el("p",panel,hint+" · 本页仅模拟咨询过程","note");
+  el("span",bar,"加速演示 · 模拟用时");
+  btn(bar,paused?"继续":"暂停",()=>{paused=!paused;render()},"text");
+  btn(bar,"下一步",()=>{paused=true;advance()},"text");
+  if(!paused)timer=setTimeout(advance,1050);
  }
- if(pos===frames.length){
-  el("small",aside,"演示结束。实际答复会发在同一聊天中。");
-  btn(aside,"再看一次",()=>{pos=0;paused=false;delete view.progress;render()});return;
- }
- el("small",aside,"加速演示 · 时间和查询结果均为模拟");
- const bar=el("div",aside);
- btn(bar,paused?"继续":"暂停",()=>{clearTimeout(timer);paused=!paused;controls()});
- btn(bar,"下一步",()=>{paused=true;advance()});
- if(!paused)timer=setTimeout(advance,2000);
+ if(view.reuse)btn(panel,"再问这只",()=>act("again"),"primary full center").append(icon("arrow"));
+ if(!native)btn(panel,"换只股票",start,"soft full")
 }
-function el(tag,parent,text,cl){let e=document.createElement(tag);if(text)e.textContent=text;if(cl)e.className=cl;parent.append(e);return e}
-function btn(p,t,fn,cl){const b=el("button",p,t,cl);b.type="button";b.onclick=fn;return b}
 function render(){
- controls();
- const {title,hint}=cardCopy(view);document.querySelector("header").textContent=title;section.replaceChildren();el("p",section,hint);
- if(view.step==="menu")MENU_GROUPS.forEach(({title,topics},i)=>{
- el("h3",section,title);let g=el("div",section,"",i?"grid":"grid top");
- for(const topic of topics)btn(g,INTAKE_TOPICS[topic].button,()=>act("choose",{topic}))
- });
- if(view.step==="form"){
- const t=INTAKE_TOPICS[view.topic],f=el("form",section);el("label",f,"股票 / ETF 名称或代码").htmlFor="s";
- const s=el("input",f);s.id="s";s.maxLength=SUBJECT_LIMIT;s.value=subject;s.placeholder=t.example;
- el("p",f).id="error";const q=el("input",f);q.maxLength=QUESTION_LIMIT;q.value=question;q.placeholder="选填 · "+t.focus;q.setAttribute("aria-label","补充问题");
- const g=el("div",f,"","actions");btn(g,"返回",()=>{subject=s.value;question=q.value;act("back")});el("button",g,t.submit,"primary");
- f.onsubmit=e=>{e.preventDefault();act("submit",{subject:s.value,question:q.value})};s.focus()
- }
- if(view.step==="submitted"&&view.reuse)btn(section,"再问这只",()=>act("again"),"again")
+ clearTimeout(timer);section.replaceChildren();bar.replaceChildren();$("#reply").replaceChildren();
+ const {title,hint}=cardCopy(view),home=view.step==="menu"&&!view.reuse;
+ $("main").dataset.page=view.step;$("header").className=home?"":"inner";
+ $("#title").textContent=home&&!native?title.replace(/^Shi · /,""):title;
+ $("#lead").textContent=hint;
+ if(native)el("p",section,hint,"intro").setAttribute("role","status");
+ if(view.step==="menu")showMenu();
+ if(view.step==="more")showMore();
+ if(view.step==="form")showForm();
+ if(view.step==="submitted")progress();
+ if(view.step==="expired")btn(el("div",section,"","panel"),"重新打开菜单",start,"soft full");
+ if(!native&&(view.step==="menu"||view.step==="more")&&view.reuse)btn(el("div",section,"","panel"),"换只股票",start,"soft full")
 }
-document.querySelector("#reset").onclick=start;start()
-</script></html>
+function switchMode(value){
+ native=value;
+ $("main").classList.toggle("native",native);
+ $("#native").setAttribute("aria-pressed",String(native));
+ $("#native").textContent=native?"看设计版":"钉钉窄屏";
+ $("#native").prepend(icon("mobile"));
+ $("footer .inline").textContent=native?"钉钉窄屏模拟 · 离线":"离线预览";
+ render()
+}
+$("#native").onclick=()=>switchMode(!native);
+$("#settings").prepend(icon("settings"));$("#reset").prepend(icon("reset"));
+$("#settings").onclick=()=>{
+ const panel=$("#options");panel.hidden=!panel.hidden;
+ $("#settings").setAttribute("aria-expanded",String(!panel.hidden));
+ if(!panel.hidden)panel.scrollIntoView({block:"nearest"})
+};
+$("#reset").onclick=start;
+landscape($("#landscape"));start();switchMode(location.hash==="#dingtalk");
+</script>
+</body>
+</html>

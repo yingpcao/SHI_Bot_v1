@@ -5,8 +5,8 @@ import { join } from "node:path";
 import test from "node:test";
 import { DWClient, TOPIC_CARD, TOPIC_ROBOT } from "dingtalk-stream";
 import type { ConsultRequest } from "../src/agent/consult.ts";
-import { INTAKE_TOPICS, MENU_GROUPS } from "../src/agent/intake.ts";
-import { connectDingTalk, createDingTalkHandlers, createDingTalkMessageHandler } from "../src/adapters/dingtalk/index.ts";
+import { INTAKE_TOPICS, MENU_GROUPS, MORE_TOPICS, type IntakeTopic } from "../src/agent/intake.ts";
+import { connectDingTalk, createDingTalkHandlers, createDingTalkMessageHandler, dingtalkCredentials } from "../src/adapters/dingtalk/index.ts";
 import { createDingCardSender, dingCardData, type DingCardResponse } from "../src/adapters/dingtalk/cards.ts";
 import { CFG } from "../src/core/config.ts";
 import { scopeKey, type ConnectionStatus } from "../src/im/handler.ts";
@@ -27,21 +27,30 @@ test("DingTalk template pairs every investor question with the correct callback"
 	const template = JSON.parse(source);
 	const editor = JSON.parse(template.editorData);
 	const callbacks = (template.widgetInfo as string).split("\n").filter(line => line.includes('onTap="@dtSendOutData'));
-	const keys = MENU_GROUPS.flatMap(group => [...group.topics]);
-	const nodes = editor.schema.componentsTree[0].children;
+	const keys: IntakeTopic[] = [...MENU_GROUPS.flatMap(group => [...group.topics]), "challenge", ...MORE_TOPICS];
 	type Component = { componentName: string; props: { text: { content: string }; params: { name: string; value: string }[] }; children?: Component[] };
-	const buttons = (node: Component): Component[] => node.componentName === "SingleButton" ? [node] : node.children?.flatMap(buttons) ?? [];
-	const controls = (nodes as Component[]).flatMap(buttons);
+	const flatten = (node: Component): Component[] => [node, ...(node.children?.flatMap(flatten) ?? [])];
+	const nodes = flatten(editor.schema.componentsTree[0]);
+	// The native builder starts warning at 40, including the root and the columns.
+	assert.ok(nodes.length < 40, `DingTalk template has ${nodes.length} components`);
+	assert.ok(nodes.some(n => n.componentName === "BaseText" && n.props.text.content.includes("${shi_error}")));
+	assert.ok(template.widgetInfo.includes("data.cardData.shi_error"));
+	const controls = nodes.filter(node => node.componentName === "SingleButton");
 	const choices = controls.filter(button => button.props.params.some(p => p.value === "choose"));
-	assert.equal(controls.find(b => b.props.params.some(p => p.value === "back"))?.props.text.content, "返回");
+	assert.deepEqual(controls.filter(b => b.props.params.some(p => p.value === "back")).map(b => b.props.text.content),
+		["返回主菜单", "返回"]);
 	assert.equal(choices.length, keys.length);
 	for (const [i, key] of keys.entries()) {
-		const label = INTAKE_TOPICS[key].button;
+		const fullWidth = key === "challenge" || MORE_TOPICS.some(topic => topic === key);
+		const label = fullWidth ? INTAKE_TOPICS[key].label : INTAKE_TOPICS[key].button;
 		assert.equal(choices[i].props.text.content, label);
 		assert.equal(choices[i].props.params.find(p => p.name === "topic")?.value, key);
 		assert.ok(template.widgetInfo.includes(label), label);
 		assert.equal(callbacks.filter(line => line.includes(`&#039;topic&#039;, &#039;${key}&#039;`)).length, 1);
 	}
+	assert.equal(callbacks.filter(line => line.includes("&#039;move&#039;, &#039;more&#039;")).length, 1);
+	assert.equal(callbacks.filter(line => line.includes("&#039;move&#039;, &#039;back&#039;")).length, 2);
+	for (const { title } of MENU_GROUPS) assert.ok(template.widgetInfo.includes(title));
 	assert.equal(callbacks.filter(line => line.includes("&#039;move&#039;, &#039;again&#039;")).length, 1);
 	assert.ok(template.widgetInfo.includes("data.cardData.shi_submit"));
 	assert.ok(template.widgetInfo.includes("data.cardData.shi_again"));
@@ -81,6 +90,30 @@ test("DingTalk reports an open socket without a REGISTERED frame", { timeout: 50
 	client.connected = false;
 	await disconnected;
 	assert.deepEqual(statuses, ["connecting", "connected", "error"]);
+});
+
+test("DingTalk credentials prefer config.json, fall back to the environment, and reject a mismatch", t => {
+	const previous = CFG.dingtalk;
+	const keys = ["SHI_DINGTALK_CLIENT_ID", "SHI_DINGTALK_CLIENT_SECRET"] as const;
+	const saved = keys.map(key => process.env[key]);
+	t.after(() => {
+		CFG.dingtalk = previous;
+		keys.forEach((key, index) => {
+			const value = saved[index];
+			if (value === undefined) delete process.env[key];
+			else process.env[key] = value;
+		});
+	});
+	keys.forEach(key => { delete process.env[key]; });
+	const access = { enabled: true, allowed_chats: ["chat"], allowed_users: ["sender"] };
+	CFG.dingtalk = { ...access, client_id: "cfg-id", client_secret: "cfg-secret" };
+	assert.deepEqual(dingtalkCredentials(), { clientId: "cfg-id", clientSecret: "cfg-secret" });
+	CFG.dingtalk = access;
+	process.env.SHI_DINGTALK_CLIENT_ID = "env-id";
+	process.env.SHI_DINGTALK_CLIENT_SECRET = "env-secret";
+	assert.deepEqual(dingtalkCredentials(), { clientId: "env-id", clientSecret: "env-secret" });
+	CFG.dingtalk = { ...access, client_id: "env-id", client_secret: "other-secret" };
+	assert.throws(dingtalkCredentials, /Client Secret/);
 });
 
 test("DingTalk card picks a route, validates the form and submits once through the original conversation", { timeout: 5000 }, async t => {
@@ -203,10 +236,22 @@ test("DingTalk card picks a route, validates the form and submits once through t
 	assert.equal(updates.at(-1)?.params.shi_revision, "4");
 	assert.deepEqual(requests[2].intake, { topic: "hold", subject: "600519" });
 	assert.notEqual(requests[1].messageId, requests[2].messageId);
+	await action("again-hold", { move: "again", revision: "4" }, direct);
+	await action("more", { move: "more", revision: "5" }, direct);
+	assert.equal(acknowledgements.get("more")?.cardData.cardParamMap.shi_step, "more");
+	await action("back-to-main", { move: "back", revision: "6" }, direct);
+	await action("challenge", { move: "choose", topic: "challenge", revision: "7" }, direct);
+	const hypothesis = acknowledgements.get("challenge")!.cardData.cardParamMap;
+	assert.equal(hypothesis.shi_step, "form");
+	assert.equal(hypothesis.shi_subject_example, "600519");
+	assert.equal(hypothesis.shi_submit, "找反证");
+	assert.equal(requests.length, 3);
+	await action("test-idea", { move: "submit", revision: "8", question: "跌了这么多，应该便宜了" }, direct);
+	assert.deepEqual(requests[3].intake, { topic: "challenge", subject: "600519", question: "跌了这么多，应该便宜了" });
 	assert.equal(tokenRequests, 1);
 	failDelivery = true;
 	await handlers.onMessage(menu("fallback"));
-	assert.match(replies.at(-1)!, /查最新行情[\s\S]*现在贵不贵/);
+	assert.match(replies.at(-1)!, /今天为什么涨跌[\s\S]*现在贵不贵[\s\S]*挑战我的判断[\s\S]*更多问题[\s\S]*查行情/);
 	t.mock.timers.tick(115_000);
 	await action("expired-card", choose, { outTrackId: cardIds[1] });
 	assert.equal(acknowledgements.get("expired-card")?.cardData.cardParamMap.shi_step, "expired");
@@ -269,6 +314,42 @@ test("DingTalk acknowledges before consultation and deduplicates, serializes and
 		assert.deepEqual(replies, ["答复 第一个问题", "答复 next", "答复 group"]);
 		assert.equal(commits, 3);
 	} finally { await rm(directory, { recursive: true, force: true }); }
+});
+
+test("DingTalk persists a pending market and the selected stock across handler restarts", async t => {
+	const directory = await mkdtemp(join(tmpdir(), "shi-dingtalk-market-"));
+	const oldWorkspace = process.env.SHI_WORKSPACE_DIR;
+	process.env.SHI_WORKSPACE_DIR = join(directory, "workspace");
+	t.after(async () => {
+		if (oldWorkspace === undefined) delete process.env.SHI_WORKSPACE_DIR;
+		else process.env.SHI_WORKSPACE_DIR = oldWorkspace;
+		await rm(directory, { recursive: true, force: true });
+	});
+	const pendingSubject = "美格智能现在能买吗？";
+	const open = () => createDingTalkMessageHandler(() => {}, {
+		accountId: "app", settings, directory,
+		async post() { return Response.json({ errcode: 0 }); },
+		async ask(request) {
+			switch (request.messageId) {
+				case "market-pending":
+					return { answered: true, codes: [], text: "请选择市场。", pendingSubject, commit() {} };
+				case "market-picked":
+					assert.equal(request.prior?.pendingSubject, pendingSubject);
+					assert.deepEqual(request.prior?.codes, []);
+					return { answered: true, codes: ["hk03268"], text: "已核定港股美格智能。", subjectName: "美格智能", commit() {} };
+				default:
+					assert.equal(request.prior?.pendingSubject, undefined);
+					assert.equal(request.prior?.subjectName, "美格智能");
+					assert.deepEqual(request.prior?.codes, ["hk03268"]);
+					return { answered: true, codes: [], text: "已答复", commit() {} };
+			}
+		},
+	});
+	await open()(callback("market-pending", { text: { content: pendingSubject } }));
+	await open()(callback("market-picked", { text: { content: "港股" } }));
+	await open()(callback("market-followup", { text: { content: "它的主营是什么？" } }));
+	const state = JSON.parse(await readFile(join(directory, scopeKey(["dingtalk", "app", "chat", "sender"]) + ".json"), "utf8"));
+	assert.equal(state.length, 3);
 });
 
 test("DingTalk checks access, reply URL and expiry, and discards partial deliveries", async () => {
